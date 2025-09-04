@@ -3,358 +3,407 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>India GST 2.0 Infographic</title>
+    <title>GST 2.0 Dashboard</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- D3.js CDN -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         body {
             font-family: 'Inter', sans-serif;
-            background: #111827;
-            background-image: radial-gradient(at 0% 0%, #1a202c, #111827), linear-gradient(to bottom, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.05));
-            background-size: cover;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-            color: #E5E7EB;
+            background-color: #0f172a; /* Dark background */
+            color: #e2e8f0; /* Light text color */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
-        .premium-card {
-            background-color: #1F2937;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.05), 0 0 40px rgba(0, 0, 0, 0.5) inset;
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
         }
 
-        .chart-container {
-            background-color: #1F2937;
-            border-radius: 1.5rem;
-            padding: 1.5rem;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        /* Animation for counters */
+        .counter-animation {
+            animation: fadeIn 0.8s ease-out forwards;
         }
-
-        .btn-style {
-            background: linear-gradient(to right, #6EE7B7, #3B82F6);
-            border: none;
-            color: #fff;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-        .btn-style:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        /* Gradient background for cards and charts */
+        .card-gradient {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
         }
-        .btn-style:active {
-            transform: translateY(0);
-            box-shadow: none;
+        .chart-gradient {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
         }
     </style>
 </head>
-<body class="p-4 min-h-screen flex flex-col items-center">
+<body class="p-4 md:p-8 lg:p-12">
 
-    <div class="max-w-4xl w-full p-8 premium-card rounded-3xl mt-8 mb-8">
-        <header class="text-center mb-12">
-            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-                India's GST 2.0
-            </h1>
-            <p class="text-base sm:text-lg text-gray-400 mt-2">
-                A Visual Guide to the New Two-Tier Tax Structure
-            </p>
-        </header>
+    <!-- Header Section -->
+    <header class="text-center mb-6">
+        <h1 class="text-4xl md:text-5xl font-bold text-white mb-2">GST 2.0 Dashboard</h1>
+        <p class="text-lg md:text-xl text-slate-400">Streamlining India's Tax System</p>
+    </header>
 
-        <!-- Context Section -->
-        <section class="mb-12">
-            <div class="p-6 chart-container mb-6">
-                <h2 class="text-2xl sm:text-3xl font-bold text-gray-300 mb-4 text-center">
-                    Understanding the GST Reform
-                </h2>
-                <p class="text-gray-400 mb-6 text-center">
-                    The GST Council's recent decision simplifies the tax system by moving from a complex 4-tier structure to a more streamlined 2-tier system, aiming to benefit both consumers and businesses.
-                </p>
-                <div class="flex flex-col md:flex-row items-start justify-around gap-8">
-                    <div class="w-full md:w-1/2">
-                        <h3 class="text-xl font-bold text-gray-300 mb-3">
-                            The Old 4-Tier System
-                        </h3>
-                        <p class="text-sm text-gray-400 mb-3">
-                            The previous system had multiple tax rates, which often led to confusion and classification disputes.
-                        </p>
-                        <ul class="list-disc list-inside text-gray-300 space-y-1">
-                            <li><strong>5%</strong> (for essential goods)</li>
-                            <li><strong>12%</strong> (for common use items)</li>
-                            <li><strong>18%</strong> (the standard rate)</li>
-                            <li><strong>28%</strong> (for luxury and high-end items)</li>
-                        </ul>
+    <!-- Navigation Menu -->
+    <nav class="flex justify-center space-x-4 mb-12">
+        <button id="nav-home" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors duration-200">Home</button>
+        <button id="nav-category-wise-tax" class="px-4 py-2 rounded-xl text-sm font-semibold text-indigo-400 bg-slate-800 hover:bg-slate-700 transition-colors duration-200">Category-wise Tax Rate</button>
+        <button id="nav-rate-migration" class="px-4 py-2 rounded-xl text-sm font-semibold text-indigo-400 bg-slate-800 hover:bg-slate-700 transition-colors duration-200">GST Rate Migration</button>
+    </nav>
+
+    <!-- Main Content Sections (Pages) -->
+    <div id="page-home" class="page-content">
+        <!-- Key Statistics Cards Section -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            <!-- Total Revenue Card -->
+            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700 hover:shadow-2xl transition-shadow duration-300">
+                <h2 class="text-lg font-semibold text-slate-300 mb-2">Estimated Revenue Loss</h2>
+                <div class="flex items-center">
+                    <span class="text-3xl font-bold text-indigo-400 mr-2">₹</span>
+                    <span id="revenue-loss-counter" class="text-3xl font-bold text-indigo-400">0</span>
+                    <span class="text-base text-slate-400 ml-1">Crore</span>
+                </div>
+                <p class="text-sm text-slate-500 mt-2">A temporary effect of rate rationalization.</p>
+            </div>
+
+            <!-- Tax Slabs Card -->
+            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700 hover:shadow-2xl transition-shadow duration-300">
+                <h2 class="text-lg font-semibold text-slate-300 mb-2">New Tax Slabs</h2>
+                <div class="flex items-center justify-between">
+                    <div class="text-center">
+                        <span class="block text-3xl font-bold text-emerald-400">5%</span>
+                        <span class="text-sm text-slate-500">Merit Rate</span>
                     </div>
-                    <div class="w-full md:w-1/2">
-                        <h3 class="text-xl font-bold text-gray-300 mb-3">
-                            The New 2-Tier System
-                        </h3>
-                        <p class="text-sm text-gray-400 mb-3">
-                            The new structure simplifies tax collection and provides relief on a wide range of products.
-                        </p>
-                        <ul class="list-disc list-inside text-gray-300 space-y-1">
-                            <li><strong>5%</strong> (for merit goods and essentials)</li>
-                            <li><strong>18%</strong> (the new standard rate)</li>
-                            <li>A special <strong>40%</strong> rate for demerit and super-luxury goods (e.g., tobacco, high-end cars).</li>
-                        </ul>
+                    <div class="text-center">
+                        <span class="block text-3xl font-bold text-amber-400">18%</span>
+                        <span class="text-sm text-slate-500">Standard Rate</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="block text-3xl font-bold text-rose-500">40%</span>
+                        <span class="text-sm text-slate-500">Demerit Rate</span>
                     </div>
                 </div>
+                <p class="text-sm text-slate-500 mt-2">Simplified structure for most goods.</p>
+            </div>
+
+            <!-- Implementation Progress Card -->
+            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700 hover:shadow-2xl transition-shadow duration-300">
+                <h2 class="text-lg font-semibold text-slate-300 mb-4">Implementation Progress</h2>
+                <div class="relative pt-1">
+                    <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-slate-700">
+                        <div id="progress-bar" style="width:0%" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-blue-500 rounded transition-all duration-1000 ease-out"></div>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center text-sm text-slate-400">
+                    <span id="progress-label">0% Complete</span>
+                    <span>Target: Sep 22, 2025</span>
+                </div>
+            </div>
+
+            <!-- Items Affected Card -->
+            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700 hover:shadow-2xl transition-shadow duration-300">
+                <h2 class="text-lg font-semibold text-slate-300 mb-2">Items Made Cheaper</h2>
+                <p class="text-4xl font-bold text-cyan-400 mb-2 counter-animation">70+</p>
+                <p class="text-sm text-slate-500 mt-2">Including daily use items and appliances.</p>
+            </div>
+        </section>
+        
+        <!-- Category Goods Cards Section -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            <!-- Household Items Card -->
+            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700">
+                <h2 class="text-lg font-semibold text-white mb-2">Household Items (5%)</h2>
+                <ul class="list-disc list-inside text-slate-400 space-y-1">
+                    <li>Hair oil, Shampoos, Toothpaste</li>
+                    <li>Bicycles, Utensils, Kitchenware</li>
+                    <li>Feeding bottles, Clinical diapers</li>
+                </ul>
+            </div>
+            <!-- Electronics Card -->
+            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700">
+                <h2 class="text-lg font-semibold text-white mb-2">Electronics & Appliances (18%)</h2>
+                <ul class="list-disc list-inside text-slate-400 space-y-1">
+                    <li>Air Conditioners (ACs)</li>
+                    <li>Televisions (above 32")</li>
+                    <li>Monitors & Projectors</li>
+                    <li>Dish Washing Machines</li>
+                </ul>
+            </div>
+            <!-- Automobile & Others Card -->
+            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700">
+                <h2 class="text-lg font-semibold text-white mb-2">Automobiles & Health (0-18%)</h2>
+                <ul class="list-disc list-inside text-slate-400 space-y-1">
+                    <li>Small Cars & Motorcycles ($$ \le 350 cc $$)</li>
+                    <li>Tractors & Agricultural Machinery</li>
+                    <li>Individual Life & Health Insurance</li>
+                </ul>
             </div>
         </section>
 
-        <!-- Donut Chart Section -->
-        <section class="mb-12">
-            <h2 class="text-2xl sm:text-3xl font-bold text-gray-300 mb-6 text-center">
-                Simplified Tax Slabs
-            </h2>
-            <div class="flex flex-col md:flex-row items-center justify-around gap-8">
-                <!-- Before Chart -->
-                <div class="w-full md:w-1/2 p-6 chart-container">
-                    <h3 class="text-xl font-semibold text-center mb-4 text-gray-400">
-                        Before (4 Tiers)
-                    </h3>
-                    <canvas id="beforeGSTChart" class="w-full h-auto"></canvas>
-                </div>
-                <!-- After Chart -->
-                <div class="w-full md:w-1/2 p-6 chart-container">
-                    <h3 class="text-xl font-semibold text-center mb-4 text-gray-400">
-                        After (2 Tiers)
-                    </h3>
-                    <canvas id="afterGSTChart" class="w-full h-auto"></canvas>
-                </div>
-            </div>
-        </section>
-
-        <!-- Interactive Bar Graph Section -->
-        <section class="mb-12">
-            <h2 class="text-2xl sm:text-3xl font-bold text-gray-300 mb-6 text-center">
-                Tax Rate Changes for Everyday Items
-            </h2>
-            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 mb-8">
-                <button onclick="filterItems('all')" class="px-6 py-3 rounded-full font-semibold text-sm btn-style">
-                    All Items
-                </button>
-                <button onclick="filterItems('reduced')" class="px-6 py-3 rounded-full font-semibold text-sm btn-style">
-                    Rate Reduced
-                </button>
-                <button onclick="filterItems('nil')" class="px-6 py-3 rounded-full font-semibold text-sm btn-style">
-                    Now Nil (0%)
-                </button>
-            </div>
-            <div class="chart-container">
-                <canvas id="gstBarChart" class="w-full h-auto"></canvas>
-            </div>
-        </section>
-
-        <!-- Key Changes Summary -->
-        <section class="mb-10">
-            <h2 class="text-2xl sm:text-3xl font-bold text-gray-300 mb-6 text-center">
-                Key Changes
-            </h2>
-            <div class="grid md:grid-cols-2 gap-8">
-                <!-- Reductions -->
-                <div class="bg-gray-800 p-6 rounded-2xl shadow-inner">
-                    <h3 class="text-xl font-bold text-green-400 mb-3">
-                        Goods with Tax Reduced to 18%
-                    </h3>
-                    <ul class="list-disc list-inside space-y-2 text-gray-300">
-                        <li>Air Conditioners</li>
-                        <li>Televisions (>32")</li>
-                        <li>Dishwashers</li>
-                        <li>Small Cars & Motorcycles</li>
-                        <li>Cement</li>
-                    </ul>
-                </div>
-                <!-- Exempted -->
-                <div class="bg-gray-800 p-6 rounded-2xl shadow-inner">
-                    <h3 class="text-xl font-bold text-purple-400 mb-3">
-                        Goods that are now Nil (0%)
-                    </h3>
-                    <ul class="list-disc list-inside space-y-2 text-gray-300">
-                        <li>Individual Life & Health Insurance</li>
-                        <li>UHT Milk & Paneer</li>
-                        <li>All Indian Breads (Roti, Paratha)</li>
-                        <li>Pencils, Erasers, Notebooks</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <footer class="text-center text-xs text-gray-600 mt-6">
-            <p>Data based on reports regarding the GST Council's 56th meeting.</p>
-        </footer>
     </div>
 
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <div id="page-category-wise-tax" class="page-content hidden">
+        <section class="chart-gradient p-6 rounded-xl shadow-lg border border-slate-700 flex flex-col items-center justify-center space-y-8">
+            <h2 class="text-2xl font-semibold text-slate-300">Category-wise Tax Rate Distribution</h2>
+            <div class="w-64 h-64">
+                <canvas id="categoryPieChart"></canvas>
+            </div>
+        </section>
+        <section class="p-6">
+            <h3 class="text-xl font-semibold text-white mb-2">Notes:</h3>
+            <ul class="list-disc list-inside text-slate-400 space-y-2">
+                <li>This pie chart shows the distribution of goods and services across the new tax slabs.</li>
+                <li>The chart highlights the majority of items now falling under the **5%** and **18%** rates, making the tax structure much simpler.</li>
+                <li>A portion of items are now tax-exempt (0%), providing significant relief on essential goods.</li>
+            </ul>
+        </section>
+    </div>
 
-    <script type="text/javascript">
-        // Data for the charts
-        const donutData = {
-            before: {
-                labels: ['5%', '12%', '18%', '28%'],
-                data: [25, 25, 25, 25],
-                colors: ['#34D399', '#FCD34D', '#F87171', '#9CA3AF']
-            },
-            after: {
-                labels: ['5% (Merit)', '18% (Standard)', '40% (Demerit)'],
-                data: [40, 50, 10], // Simplified representation
-                colors: ['#3B82F6', '#22C55E', '#EF4444']
-            }
-        };
+    <div id="page-rate-migration" class="page-content hidden">
+        <section class="chart-gradient p-6 rounded-xl shadow-lg border border-slate-700 h-80 flex flex-col mb-6">
+            <h2 class="text-lg font-semibold text-slate-300 mb-4">GST Rate Migration</h2>
+            <div class="flex-grow flex items-center justify-center">
+                <canvas id="barChart"></canvas>
+            </div>
+        </section>
+        <section class="p-6">
+            <h3 class="text-xl font-semibold text-white mb-2">Notes:</h3>
+            <ul class="list-disc list-inside text-slate-400 space-y-2">
+                <li>This bar chart shows the GST rates for five key categories of goods, **before** and **after** the recent tax rationalization.</li>
+                <li>It highlights the significant tax burden reduction on common household items, consumer electronics, and agricultural products.</li>
+                <li>The chart visually represents the government's push for a simpler tax structure and the direct benefits to consumers.</li>
+            </ul>
+        </section>
+    </div>
 
-        const barChartData = {
-            'all': [
-                { item: 'Hair Oil', before: 18, after: 5 },
-                { item: 'Motorcycles', before: 28, after: 18 },
-                { item: 'UHT Milk', before: 5, after: 0 },
-                { item: 'Cement', before: 28, after: 18 },
-                { item: 'Life Insurance', before: 18, after: 0 },
-                { item: 'Biscuits', before: 12, after: 5 },
-                { item: 'ACs', before: 28, after: 18 },
-                { item: 'Notebooks', before: 12, after: 0 }
-            ],
-            'reduced': [
-                { item: 'Hair Oil', before: 18, after: 5 },
-                { item: 'Motorcycles', before: 28, after: 18 },
-                { item: 'Cement', before: 28, after: 18 },
-                { item: 'Biscuits', before: 12, after: 5 },
-                { item: 'ACs', before: 28, after: 18 },
-            ],
-            'nil': [
-                { item: 'UHT Milk', before: 5, after: 0 },
-                { item: 'Life Insurance', before: 18, after: 0 },
-                { item: 'Notebooks', before: 12, after: 0 }
-            ]
-        };
-
-        // Donut Chart logic
-        const createDonutChart = (ctx, data) => {
-            new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: data.labels,
-                    datasets: [{
-                        data: data.data,
-                        backgroundColor: data.colors,
-                        borderColor: '#1F2937',
-                        borderWidth: 2,
-                    }]
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const articleData = {
+                revenueLoss: 47700,
+                taxSlabs: {
+                    merit: "5%",
+                    standard: "18%",
+                    demerit: "40%"
                 },
-                options: {
-                    responsive: true,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                color: '#D1D5DB'
-                            }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    return context.label + ': ' + context.raw + '%';
-                                }
-                            }
-                        }
-                    }
+                implementationDate: new Date('2025-09-22'),
+                itemsAffected: 70
+            };
+
+            // Page Management
+            const pages = {
+                home: document.getElementById('page-home'),
+                categoryWiseTax: document.getElementById('page-category-wise-tax'),
+                rateMigration: document.getElementById('page-rate-migration')
+            };
+
+            const navButtons = {
+                home: document.getElementById('nav-home'),
+                categoryWiseTax: document.getElementById('nav-category-wise-tax'),
+                rateMigration: document.getElementById('nav-rate-migration')
+            };
+
+            let chartsInitialized = {
+                categoryPieChart: false,
+                barChart: false
+            };
+
+            function showPage(pageName) {
+                // Hide all pages
+                Object.values(pages).forEach(page => page.classList.add('hidden'));
+                // Show the selected page
+                pages[pageName].classList.remove('hidden');
+
+                // Update active button styling
+                Object.values(navButtons).forEach(btn => {
+                    btn.classList.remove('bg-indigo-600', 'text-white');
+                    btn.classList.add('bg-slate-800', 'text-indigo-400');
+                });
+                navButtons[pageName].classList.remove('bg-slate-800', 'text-indigo-400');
+                navButtons[pageName].classList.add('bg-indigo-600', 'text-white');
+
+                // Initialize charts on demand
+                if (pageName === 'categoryWiseTax' && !chartsInitialized.categoryPieChart) {
+                    initCategoryWisePieChart();
+                } else if (pageName === 'rateMigration' && !chartsInitialized.barChart) {
+                    initBarChart();
                 }
-            });
-        };
-
-        const beforeCtx = document.getElementById('beforeGSTChart').getContext('2d');
-        const afterCtx = document.getElementById('afterGSTChart').getContext('2d');
-        createDonutChart(beforeCtx, donutData.before);
-        createDonutChart(afterCtx, donutData.after);
-
-        // Bar Chart logic
-        let gstBarChart;
-
-        const createBarChart = (data) => {
-            const ctx = document.getElementById('gstBarChart').getContext('2d');
-            const items = data.map(d => d.item);
-            const beforeRates = data.map(d => d.before);
-            const afterRates = data.map(d => d.after);
-
-            if (gstBarChart) {
-                gstBarChart.destroy();
             }
 
-            gstBarChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: items,
-                    datasets: [
-                        {
-                            label: 'Previous Rate (%)',
-                            data: beforeRates,
-                            backgroundColor: '#60A5FA',
-                            borderColor: '#3B82F6',
-                            borderWidth: 1,
-                            borderRadius: 5,
-                        },
-                        {
-                            label: 'New Rate (%)',
-                            data: afterRates,
-                            backgroundColor: '#6EE7B7',
-                            borderColor: '#34D399',
-                            borderWidth: 1,
-                            borderRadius: 5,
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: {
-                                display: true,
-                                text: 'GST Rate (%)',
-                                color: '#9CA3AF'
-                            },
-                            grid: {
-                                color: 'rgba(255, 255, 255, 0.1)'
-                            },
-                            ticks: {
-                                color: '#E5E7EB'
-                            }
-                        },
-                        x: {
-                            title: {
-                                display: true,
-                                text: 'Items',
-                                color: '#9CA3AF'
-                            },
-                             grid: {
-                                color: 'rgba(255, 255, 255, 0.1)'
-                            },
-                            ticks: {
-                                color: '#E5E7EB'
-                            }
-                        }
+            // Navigation event listeners
+            navButtons.home.addEventListener('click', () => showPage('home'));
+            navButtons.categoryWiseTax.addEventListener('click', () => showPage('categoryWiseTax'));
+            navButtons.rateMigration.addEventListener('click', () => showPage('rateMigration'));
+
+            // Chart Data & Options
+            const categoryPieChartData = {
+                labels: ['5% Rate', '18% Rate', '0% Rate', '40% Rate'],
+                datasets: [{
+                    label: 'Distribution of Items',
+                    data: [45, 30, 20, 5], // Mock data based on article
+                    backgroundColor: [
+                        'rgba(52, 211, 153, 0.8)',
+                        'rgba(249, 115, 22, 0.8)',
+                        'rgba(129, 140, 248, 0.8)',
+                        'rgba(244, 63, 94, 0.8)'
+                    ],
+                    borderColor: 'rgb(30, 41, 59)',
+                    borderWidth: 2
+                }]
+            };
+
+            const barChartData = {
+                labels: ['Hair Oil', 'ACs', 'Health Insurance', 'Tractors', 'Small Cars'],
+                datasets: [{
+                    label: 'Old Rate (%)',
+                    data: [18, 28, 18, 12, 28],
+                    backgroundColor: 'rgba(251, 191, 36, 0.8)',
+                    borderColor: 'rgb(30, 41, 59)',
+                    borderWidth: 1
+                }, {
+                    label: 'New Rate (%)',
+                    data: [5, 18, 0, 5, 18],
+                    backgroundColor: 'rgba(52, 211, 153, 0.8)',
+                    borderColor: 'rgb(30, 41, 59)',
+                    borderWidth: 1
+                }]
+            };
+            
+            // Global chart options, responsive but maintainable
+            const globalChartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: { color: 'rgb(148, 163, 184)' }
                     },
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                color: '#D1D5DB'
-                            }
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: 'rgba(30, 41, 59, 0.9)',
+                        titleColor: '#e2e8f0',
+                        bodyColor: '#e2e8f0',
+                        borderColor: '#475569',
+                        borderWidth: 1,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: 'rgb(148, 163, 184)' },
+                        grid: { color: 'rgb(30, 41, 59)' }
+                    },
+                    y: {
+                        ticks: { color: 'rgb(148, 163, 184)' },
+                        grid: { color: 'rgb(30, 41, 59)' }
+                    }
+                }
+            };
+            
+            // Chart-specific options to handle label rotation
+            const barChartOptions = {
+                ...globalChartOptions,
+                scales: {
+                    ...globalChartOptions.scales,
+                    x: {
+                        ...globalChartOptions.scales.x,
+                        ticks: {
+                            ...globalChartOptions.scales.x.ticks,
+                            maxRotation: 45,
+                            minRotation: 45,
+                            autoSkip: false // Prevents labels from being skipped
                         }
                     }
                 }
-            });
-        };
+            };
 
-        const filterItems = (category) => {
-            createBarChart(barChartData[category]);
-        };
+            // Chart Initialization Functions
+            function initCategoryWisePieChart() {
+                if (chartsInitialized.categoryPieChart) return;
+                new Chart(document.getElementById('categoryPieChart'), {
+                    type: 'pie',
+                    data: categoryPieChartData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: 'rgb(148, 163, 184)' } },
+                            tooltip: {
+                                backgroundColor: 'rgba(30, 41, 59, 0.9)',
+                                titleColor: '#e2e8f0',
+                                bodyColor: '#e2e8f0',
+                                borderColor: '#475569',
+                                borderWidth: 1,
+                            }
+                        }
+                    }
+                });
+                chartsInitialized.categoryPieChart = true;
+            }
 
-        // Initial chart creation
-        window.onload = function() {
-            filterItems('all');
-        }
+            function initBarChart() {
+                if (chartsInitialized.barChart) return;
+                new Chart(document.getElementById('barChart'), {
+                    type: 'bar',
+                    data: barChartData,
+                    options: barChartOptions
+                });
+                chartsInitialized.barChart = true;
+            }
 
+            // 1. Animated Counters
+            function animateCounter(elementId, targetValue, duration) {
+                const element = document.getElementById(elementId);
+                let startTimestamp = null;
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                    element.innerHTML = Math.floor(progress * targetValue).toLocaleString('en-IN');
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    }
+                };
+                window.requestAnimationFrame(step);
+            }
+            animateCounter('revenue-loss-counter', articleData.revenueLoss, 1500);
+
+            // 2. Progress Bar
+            const progressBar = document.getElementById('progress-bar');
+            const progressLabel = document.getElementById('progress-label');
+            const targetDate = articleData.implementationDate;
+            const today = new Date();
+            const totalDays = Math.ceil((targetDate - new Date('2025-09-03')) / (1000 * 60 * 60 * 24));
+            const passedDays = Math.ceil((today - new Date('2025-09-03')) / (1000 * 60 * 60 * 24));
+            const progress = Math.min((passedDays / totalDays) * 100, 100);
+
+            progressBar.style.width = `${progress}%`;
+            progressLabel.textContent = `${Math.round(progress)}% Complete`;
+
+            // Initially show the home page
+            showPage('home');
+        });
     </script>
 </body>
 </html>
