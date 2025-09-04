@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India GST 2.0 Infographic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #111827;
+            background-image: radial-gradient(at 0% 0%, #1a202c, #111827), linear-gradient(to bottom, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.05));
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #E5E7EB;
+        }
+
+        .premium-card {
+            background-color: #1F2937;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.05), 0 0 40px rgba(0, 0, 0, 0.5) inset;
+        }
+
+        .chart-container {
+            background-color: #1F2937;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-style {
+            background: linear-gradient(to right, #6EE7B7, #3B82F6);
+            border: none;
+            color: #fff;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-style:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        .btn-style:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body class="p-4 min-h-screen flex flex-col items-center">
+
+    <div class="max-w-4xl w-full p-8 premium-card rounded-3xl mt-8 mb-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+                India's GST 2.0
+            </h1>
+            <p class="text-base sm:text-lg text-gray-400 mt-2">
+                A Visual Guide to the New Two-Tier Tax Structure
+            </p>
+        </header>
+
+        <!-- Context Section -->
+        <section class="mb-12">
+            <div class="p-6 chart-container mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-gray-300 mb-4 text-center">
+                    Understanding the GST Reform
+                </h2>
+                <p class="text-gray-400 mb-6 text-center">
+                    The GST Council's recent decision simplifies the tax system by moving from a complex 4-tier structure to a more streamlined 2-tier system, aiming to benefit both consumers and businesses.
+                </p>
+                <div class="flex flex-col md:flex-row items-start justify-around gap-8">
+                    <div class="w-full md:w-1/2">
+                        <h3 class="text-xl font-bold text-gray-300 mb-3">
+                            The Old 4-Tier System
+                        </h3>
+                        <p class="text-sm text-gray-400 mb-3">
+                            The previous system had multiple tax rates, which often led to confusion and classification disputes.
+                        </p>
+                        <ul class="list-disc list-inside text-gray-300 space-y-1">
+                            <li><strong>5%</strong> (for essential goods)</li>
+                            <li><strong>12%</strong> (for common use items)</li>
+                            <li><strong>18%</strong> (the standard rate)</li>
+                            <li><strong>28%</strong> (for luxury and high-end items)</li>
+                        </ul>
+                    </div>
+                    <div class="w-full md:w-1/2">
+                        <h3 class="text-xl font-bold text-gray-300 mb-3">
+                            The New 2-Tier System
+                        </h3>
+                        <p class="text-sm text-gray-400 mb-3">
+                            The new structure simplifies tax collection and provides relief on a wide range of products.
+                        </p>
+                        <ul class="list-disc list-inside text-gray-300 space-y-1">
+                            <li><strong>5%</strong> (for merit goods and essentials)</li>
+                            <li><strong>18%</strong> (the new standard rate)</li>
+                            <li>A special <strong>40%</strong> rate for demerit and super-luxury goods (e.g., tobacco, high-end cars).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Donut Chart Section -->
+        <section class="mb-12">
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-300 mb-6 text-center">
+                Simplified Tax Slabs
+            </h2>
+            <div class="flex flex-col md:flex-row items-center justify-around gap-8">
+                <!-- Before Chart -->
+                <div class="w-full md:w-1/2 p-6 chart-container">
+                    <h3 class="text-xl font-semibold text-center mb-4 text-gray-400">
+                        Before (4 Tiers)
+                    </h3>
+                    <canvas id="beforeGSTChart" class="w-full h-auto"></canvas>
+                </div>
+                <!-- After Chart -->
+                <div class="w-full md:w-1/2 p-6 chart-container">
+                    <h3 class="text-xl font-semibold text-center mb-4 text-gray-400">
+                        After (2 Tiers)
+                    </h3>
+                    <canvas id="afterGSTChart" class="w-full h-auto"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Bar Graph Section -->
+        <section class="mb-12">
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-300 mb-6 text-center">
+                Tax Rate Changes for Everyday Items
+            </h2>
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 mb-8">
+                <button onclick="filterItems('all')" class="px-6 py-3 rounded-full font-semibold text-sm btn-style">
+                    All Items
+                </button>
+                <button onclick="filterItems('reduced')" class="px-6 py-3 rounded-full font-semibold text-sm btn-style">
+                    Rate Reduced
+                </button>
+                <button onclick="filterItems('nil')" class="px-6 py-3 rounded-full font-semibold text-sm btn-style">
+                    Now Nil (0%)
+                </button>
+            </div>
+            <div class="chart-container">
+                <canvas id="gstBarChart" class="w-full h-auto"></canvas>
+            </div>
+        </section>
+
+        <!-- Key Changes Summary -->
+        <section class="mb-10">
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-300 mb-6 text-center">
+                Key Changes
+            </h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Reductions -->
+                <div class="bg-gray-800 p-6 rounded-2xl shadow-inner">
+                    <h3 class="text-xl font-bold text-green-400 mb-3">
+                        Goods with Tax Reduced to 18%
+                    </h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-300">
+                        <li>Air Conditioners</li>
+                        <li>Televisions (>32")</li>
+                        <li>Dishwashers</li>
+                        <li>Small Cars & Motorcycles</li>
+                        <li>Cement</li>
+                    </ul>
+                </div>
+                <!-- Exempted -->
+                <div class="bg-gray-800 p-6 rounded-2xl shadow-inner">
+                    <h3 class="text-xl font-bold text-purple-400 mb-3">
+                        Goods that are now Nil (0%)
+                    </h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-300">
+                        <li>Individual Life & Health Insurance</li>
+                        <li>UHT Milk & Paneer</li>
+                        <li>All Indian Breads (Roti, Paratha)</li>
+                        <li>Pencils, Erasers, Notebooks</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center text-xs text-gray-600 mt-6">
+            <p>Data based on reports regarding the GST Council's 56th meeting.</p>
+        </footer>
+    </div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script type="text/javascript">
+        // Data for the charts
+        const donutData = {
+            before: {
+                labels: ['5%', '12%', '18%', '28%'],
+                data: [25, 25, 25, 25],
+                colors: ['#34D399', '#FCD34D', '#F87171', '#9CA3AF']
+            },
+            after: {
+                labels: ['5% (Merit)', '18% (Standard)', '40% (Demerit)'],
+                data: [40, 50, 10], // Simplified representation
+                colors: ['#3B82F6', '#22C55E', '#EF4444']
+            }
+        };
+
+        const barChartData = {
+            'all': [
+                { item: 'Hair Oil', before: 18, after: 5 },
+                { item: 'Motorcycles', before: 28, after: 18 },
+                { item: 'UHT Milk', before: 5, after: 0 },
+                { item: 'Cement', before: 28, after: 18 },
+                { item: 'Life Insurance', before: 18, after: 0 },
+                { item: 'Biscuits', before: 12, after: 5 },
+                { item: 'ACs', before: 28, after: 18 },
+                { item: 'Notebooks', before: 12, after: 0 }
+            ],
+            'reduced': [
+                { item: 'Hair Oil', before: 18, after: 5 },
+                { item: 'Motorcycles', before: 28, after: 18 },
+                { item: 'Cement', before: 28, after: 18 },
+                { item: 'Biscuits', before: 12, after: 5 },
+                { item: 'ACs', before: 28, after: 18 },
+            ],
+            'nil': [
+                { item: 'UHT Milk', before: 5, after: 0 },
+                { item: 'Life Insurance', before: 18, after: 0 },
+                { item: 'Notebooks', before: 12, after: 0 }
+            ]
+        };
+
+        // Donut Chart logic
+        const createDonutChart = (ctx, data) => {
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        data: data.data,
+                        backgroundColor: data.colors,
+                        borderColor: '#1F2937',
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#D1D5DB'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        const beforeCtx = document.getElementById('beforeGSTChart').getContext('2d');
+        const afterCtx = document.getElementById('afterGSTChart').getContext('2d');
+        createDonutChart(beforeCtx, donutData.before);
+        createDonutChart(afterCtx, donutData.after);
+
+        // Bar Chart logic
+        let gstBarChart;
+
+        const createBarChart = (data) => {
+            const ctx = document.getElementById('gstBarChart').getContext('2d');
+            const items = data.map(d => d.item);
+            const beforeRates = data.map(d => d.before);
+            const afterRates = data.map(d => d.after);
+
+            if (gstBarChart) {
+                gstBarChart.destroy();
+            }
+
+            gstBarChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: items,
+                    datasets: [
+                        {
+                            label: 'Previous Rate (%)',
+                            data: beforeRates,
+                            backgroundColor: '#60A5FA',
+                            borderColor: '#3B82F6',
+                            borderWidth: 1,
+                            borderRadius: 5,
+                        },
+                        {
+                            label: 'New Rate (%)',
+                            data: afterRates,
+                            backgroundColor: '#6EE7B7',
+                            borderColor: '#34D399',
+                            borderWidth: 1,
+                            borderRadius: 5,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'GST Rate (%)',
+                                color: '#9CA3AF'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#E5E7EB'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Items',
+                                color: '#9CA3AF'
+                            },
+                             grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#E5E7EB'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#D1D5DB'
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        const filterItems = (category) => {
+            createBarChart(barChartData[category]);
+        };
+
+        // Initial chart creation
+        window.onload = function() {
+            filterItems('all');
+        }
+
+    </script>
+</body>
+</html>
