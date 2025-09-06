@@ -3,407 +3,1149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GST 2.0 Dashboard</title>
-    <!-- Tailwind CSS CDN -->
+    <title>DEFENCE UPDATE</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js CDN -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- D3.js CDN -->
-    <script src="https://d3js.org/d3.v7.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        :root {
+            --background-start-rgb: 230, 240, 255;
+            --background-end-rgb: 255, 255, 255;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #0f172a; /* Dark background */
-            color: #e2e8f0; /* Light text color */
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
+            background-color: #f0f4f8;
+            color: #1f2937;
         }
 
-        /* Custom scrollbar for better aesthetics */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #1e293b;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #475569;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
+        .background-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: radial-gradient(circle at top, rgba(var(--background-start-rgb), 0.5) 0%, rgba(var(--background-end-rgb), 0) 70%);
+            z-index: 0;
         }
 
-        /* Animation for counters */
-        .counter-animation {
-            animation: fadeIn 0.8s ease-out forwards;
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.07);
         }
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+
+        .glass-effect-dark {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
         }
-        /* Gradient background for cards and charts */
-        .card-gradient {
-            background: linear-gradient(135deg, #1e293b, #0f172a);
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
         }
-        .chart-gradient {
-            background: linear-gradient(135deg, #1e293b, #0f172a);
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
+        
+        /* Premium card hover effect */
+        .infographic-card, .exam-card, .ppdt-set-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .infographic-card:hover, .exam-card:hover, .ppdt-set-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Custom scrollbar */
+        .infographic-container::-webkit-scrollbar, .scrollable-content::-webkit-scrollbar { height: 6px; width: 6px; }
+        .infographic-container::-webkit-scrollbar-track, .scrollable-content::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 10px; }
+        .infographic-container::-webkit-scrollbar-thumb, .scrollable-content::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 10px; }
+        .infographic-container::-webkit-scrollbar-thumb:hover, .scrollable-content::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.3); }
+        
+        .modal-content {
+            animation: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slide-up {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .result-score {
+            animation: score-pop 0.6s ease-out forwards;
+        }
+
+        @keyframes score-pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            60% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        #ppdt-story-textarea, #ppdt-details-textarea, #psych-test-textarea {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        #ppdt-story-textarea:focus, #ppdt-details-textarea:focus, #psych-test-textarea:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+            outline: none;
+        }
+        
+        /* Spinner for loading states */
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-left-color: #ffffff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
     </style>
 </head>
-<body class="p-4 md:p-8 lg:p-12">
+<body class="text-gray-800 font-sans leading-relaxed transition-colors duration-300">
 
-    <!-- Header Section -->
-    <header class="text-center mb-6">
-        <h1 class="text-4xl md:text-5xl font-bold text-white mb-2">GST 2.0 Dashboard</h1>
-        <p class="text-lg md:text-xl text-slate-400">Streamlining India's Tax System</p>
-    </header>
+    <div class="background-gradient"></div>
 
-    <!-- Navigation Menu -->
-    <nav class="flex justify-center space-x-4 mb-12">
-        <button id="nav-home" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors duration-200">Home</button>
-        <button id="nav-category-wise-tax" class="px-4 py-2 rounded-xl text-sm font-semibold text-indigo-400 bg-slate-800 hover:bg-slate-700 transition-colors duration-200">Category-wise Tax Rate</button>
-        <button id="nav-rate-migration" class="px-4 py-2 rounded-xl text-sm font-semibold text-indigo-400 bg-slate-800 hover:bg-slate-700 transition-colors duration-200">GST Rate Migration</button>
-    </nav>
-
-    <!-- Main Content Sections (Pages) -->
-    <div id="page-home" class="page-content">
-        <!-- Key Statistics Cards Section -->
-        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-            <!-- Total Revenue Card -->
-            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700 hover:shadow-2xl transition-shadow duration-300">
-                <h2 class="text-lg font-semibold text-slate-300 mb-2">Estimated Revenue Loss</h2>
-                <div class="flex items-center">
-                    <span class="text-3xl font-bold text-indigo-400 mr-2">₹</span>
-                    <span id="revenue-loss-counter" class="text-3xl font-bold text-indigo-400">0</span>
-                    <span class="text-base text-slate-400 ml-1">Crore</span>
-                </div>
-                <p class="text-sm text-slate-500 mt-2">A temporary effect of rate rationalization.</p>
+    <div id="app-container" class="relative z-10 min-h-screen flex flex-col">
+        <header id="main-header" class="sticky top-4 z-50 container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-effect rounded-2xl px-6 py-3 flex justify-between items-center">
+                <h1 class="text-2xl font-bold tracking-tighter text-gray-900">DEFENCE UPDATE</h1>
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="#infographics" class="text-gray-600 hover:text-blue-600 transition-colors">News</a>
+                    <a href="#exams" class="text-gray-600 hover:text-blue-600 transition-colors">Exams</a>
+                    <a href="#" class="text-gray-600 hover:text-blue-600 transition-colors">About</a>
+                </nav>
+                <button class="bg-gray-800 text-white px-4 py-2 rounded-full font-semibold text-sm hover:bg-gray-900 transition-transform hover:scale-105">
+                    Subscribe
+                </button>
             </div>
+        </header>
 
-            <!-- Tax Slabs Card -->
-            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700 hover:shadow-2xl transition-shadow duration-300">
-                <h2 class="text-lg font-semibold text-slate-300 mb-2">New Tax Slabs</h2>
-                <div class="flex items-center justify-between">
-                    <div class="text-center">
-                        <span class="block text-3xl font-bold text-emerald-400">5%</span>
-                        <span class="text-sm text-slate-500">Merit Rate</span>
+        <main class="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Section 1: Infographics -->
+            <section id="infographics" class="mb-12 md:mb-16">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                    <div>
+                        <h2 class="text-4xl font-extrabold text-gray-900 tracking-tight">Latest Briefings</h2>
+                        <p class="mt-2 text-gray-500">Key defence updates at a glance.</p>
                     </div>
-                    <div class="text-center">
-                        <span class="block text-3xl font-bold text-amber-400">18%</span>
-                        <span class="text-sm text-slate-500">Standard Rate</span>
-                    </div>
-                    <div class="text-center">
-                        <span class="block text-3xl font-bold text-rose-500">40%</span>
-                        <span class="text-sm text-slate-500">Demerit Rate</span>
+                    <div class="relative mt-4 md:mt-0 w-full md:w-auto">
+                        <input type="text" id="news-search" placeholder="Search news..." class="w-full md:w-64 pl-4 pr-10 py-2.5 glass-effect rounded-full text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
                 </div>
-                <p class="text-sm text-slate-500 mt-2">Simplified structure for most goods.</p>
-            </div>
+                 <!-- Infographic cards container -->
+                <div id="infographic-container" class="infographic-container flex gap-6 overflow-x-auto pb-6 -mx-4 px-4 snap-x snap-mandatory md:grid md:grid-cols-2 lg:grid-cols-3 md:overflow-visible">
+                    <!-- News cards injected here -->
+                </div>
+            </section>
 
-            <!-- Implementation Progress Card -->
-            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700 hover:shadow-2xl transition-shadow duration-300">
-                <h2 class="text-lg font-semibold text-slate-300 mb-4">Implementation Progress</h2>
-                <div class="relative pt-1">
-                    <div class="overflow-hidden h-2 mb-4 text-xs flex rounded bg-slate-700">
-                        <div id="progress-bar" style="width:0%" class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-blue-500 rounded transition-all duration-1000 ease-out"></div>
+            <!-- Section 2: Exams -->
+            <section id="exams" class="mb-12 md:mb-16">
+                 <h2 class="text-4xl font-extrabold text-gray-900 tracking-tight mb-2">Exam Preparation</h2>
+                 <p class="mb-6 text-gray-500">Practice tests and resources to ace your exams.</p>
+                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                     <!-- PYQ Paper Card -->
+                     <div id="pyq-card" class="exam-card glass-effect rounded-2xl p-6 flex flex-col items-start">
+                         <div class="bg-blue-100 text-blue-600 rounded-full p-2.5 mb-4"><svg class="w-7 h-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></div>
+                         <h3 class="text-xl font-bold text-gray-800">PYQ Archive</h3>
+                         <p class="text-gray-600 mt-2 mb-4 flex-grow">Access previous year question papers for NDA & CDS.</p>
+                         <button id="explore-pyq-btn" class="mt-auto bg-gray-800 text-white font-bold py-2 px-5 rounded-full hover:bg-gray-900 transition-transform hover:scale-105">Explore Papers</button>
+                     </div>
+
+                     <!-- SSB Practice Card -->
+                     <div class="exam-card glass-effect rounded-2xl p-6 flex flex-col items-start">
+                        <div class="bg-green-100 text-green-600 rounded-full p-2.5 mb-4"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-7 h-7"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.898 20.572L16.5 21.75l-.398-1.178a3.375 3.375 0 00-2.455-2.456L12.5 18l1.178-.398a3.375 3.375 0 002.455-2.456L16.5 14.25l.398 1.178a3.375 3.375 0 002.456 2.456L20.25 18l-1.178.398a3.375 3.375 0 00-2.456 2.456z" /></svg></div>
+                        <h3 class="text-xl font-bold text-gray-800">Premium SSB Practice</h3>
+                        <p class="text-gray-600 mt-2 mb-4 flex-grow">Structured exercises for OIR, PPDT, WAT, TAT, SRT, and GPE.</p>
+                        <button id="ssb-practice-btn" class="mt-auto bg-gray-800 text-white font-bold py-2 px-5 rounded-full hover:bg-gray-900 transition-transform hover:scale-105">Start Drills</button>
                     </div>
-                </div>
-                <div class="flex justify-between items-center text-sm text-slate-400">
-                    <span id="progress-label">0% Complete</span>
-                    <span>Target: Sep 22, 2025</span>
-                </div>
-            </div>
 
-            <!-- Items Affected Card -->
-            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700 hover:shadow-2xl transition-shadow duration-300">
-                <h2 class="text-lg font-semibold text-slate-300 mb-2">Items Made Cheaper</h2>
-                <p class="text-4xl font-bold text-cyan-400 mb-2 counter-animation">70+</p>
-                <p class="text-sm text-slate-500 mt-2">Including daily use items and appliances.</p>
-            </div>
-        </section>
+                     <!-- Mock Tests Card -->
+                     <div class="exam-card glass-effect rounded-2xl p-6 flex flex-col items-start">
+                         <div class="bg-purple-100 text-purple-600 rounded-full p-2.5 mb-4"><svg class="w-7 h-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg></div>
+                         <h3 class="text-xl font-bold text-gray-800">Mock Tests</h3>
+                         <p class="text-gray-600 mt-2 mb-4 flex-grow">Interactive MCQs for NDA & CDS with instant results.</p>
+                         <button id="start-quiz-btn" class="mt-auto bg-gray-800 text-white font-bold py-2 px-5 rounded-full hover:bg-gray-900 transition-transform hover:scale-105">Select Test</button>
+                     </div>
+                 </div>
+            </section>
+        </main>
         
-        <!-- Category Goods Cards Section -->
-        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-            <!-- Household Items Card -->
-            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700">
-                <h2 class="text-lg font-semibold text-white mb-2">Household Items (5%)</h2>
-                <ul class="list-disc list-inside text-slate-400 space-y-1">
-                    <li>Hair oil, Shampoos, Toothpaste</li>
-                    <li>Bicycles, Utensils, Kitchenware</li>
-                    <li>Feeding bottles, Clinical diapers</li>
-                </ul>
+        <footer class="w-full mt-auto glass-effect text-gray-800 p-6 text-center">
+            <div class="container mx-auto">
+                <p class="font-bold text-lg mb-2">DEFENCE UPDATE</p>
+                <p class="text-sm text-gray-600 mb-4">Your daily source for defence news and exam preparation.</p>
+                <div class="flex justify-center space-x-4 mb-4"><a href="#" class="text-gray-500 hover:text-blue-600">Twitter</a><a href="#" class="text-gray-500 hover:text-blue-600">YouTube</a><a href="#" class="text-gray-500 hover:text-blue-600">Telegram</a></div>
+                <p class="text-xs text-gray-500">&copy; 2025 DEFENCE UPDATE. All rights reserved.</p>
             </div>
-            <!-- Electronics Card -->
-            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700">
-                <h2 class="text-lg font-semibold text-white mb-2">Electronics & Appliances (18%)</h2>
-                <ul class="list-disc list-inside text-slate-400 space-y-1">
-                    <li>Air Conditioners (ACs)</li>
-                    <li>Televisions (above 32")</li>
-                    <li>Monitors & Projectors</li>
-                    <li>Dish Washing Machines</li>
-                </ul>
-            </div>
-            <!-- Automobile & Others Card -->
-            <div class="card-gradient p-6 rounded-xl shadow-lg border border-slate-700">
-                <h2 class="text-lg font-semibold text-white mb-2">Automobiles & Health (0-18%)</h2>
-                <ul class="list-disc list-inside text-slate-400 space-y-1">
-                    <li>Small Cars & Motorcycles ($$ \le 350 cc $$)</li>
-                    <li>Tractors & Agricultural Machinery</li>
-                    <li>Individual Life & Health Insurance</li>
-                </ul>
-            </div>
-        </section>
-
+        </footer>
     </div>
 
-    <div id="page-category-wise-tax" class="page-content hidden">
-        <section class="chart-gradient p-6 rounded-xl shadow-lg border border-slate-700 flex flex-col items-center justify-center space-y-8">
-            <h2 class="text-2xl font-semibold text-slate-300">Category-wise Tax Rate Distribution</h2>
-            <div class="w-64 h-64">
-                <canvas id="categoryPieChart"></canvas>
+    <!-- Modals Container -->
+    <div id="modal-container">
+         <!-- Afghanistan Earthquake Modal -->
+        <div id="afghanistan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+            <div class="modal-content w-full max-w-3xl max-h-[90vh] glass-effect-dark text-white rounded-3xl shadow-lg p-6 md:p-8 overflow-y-auto scrollable-content">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl md:text-3xl font-bold">Afghanistan Earthquake Crisis</h2>
+                    <button id="close-afghanistan-modal" class="text-white/70 hover:text-white text-3xl">&times;</button>
+                </div>
+                <div class="text-center mb-8">
+                    <p class="text-lg text-gray-300">Herat province devastated by powerful earthquakes and aftershocks.</p>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center mb-8">
+                    <div class="bg-red-500/20 p-4 rounded-xl"><h4 class="font-bold text-3xl text-red-300">2,200+</h4><p class="text-sm text-gray-400">Estimated Deaths</p></div>
+                    <div class="bg-yellow-500/20 p-4 rounded-xl"><h4 class="font-bold text-3xl text-yellow-300">6.3</h4><p class="text-sm text-gray-400">Initial Magnitude</p></div>
+                    <div class="bg-yellow-500/20 p-4 rounded-xl col-span-2 md:col-span-1"><h4 class="font-bold text-3xl text-yellow-300">2</h4><p class="text-sm text-gray-400">Powerful Aftershocks</p></div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-2">Impact Overview</h4>
+                    <ul class="list-disc list-inside text-gray-300 space-y-2 bg-white/5 p-4 rounded-xl">
+                        <li>The initial quake was followed by strong aftershocks, causing widespread panic.</li>
+                        <li>Herat city and surrounding districts are the worst affected areas.</li>
+                        <li>Many villages have been completely flattened, with thousands left homeless.</li>
+                        <li>Rescue operations are underway, but the death toll is expected to rise.</li>
+                    </ul>
+                </div>
+                <div class="mt-8 pt-6 border-t border-white/10 text-center">
+                    <a href="https://www.thehindu.com/news/international/two-powerful-aftershocks-hit-afghanistan-after-earthquakes-killed-2200/article70014965.ece" target="_blank" rel="noopener noreferrer" class="bg-white/10 text-white font-bold py-3 px-8 rounded-full hover:bg-white/20 transition-all duration-300 inline-block">
+                        Read Full Article
+                    </a>
+                </div>
             </div>
-        </section>
-        <section class="p-6">
-            <h3 class="text-xl font-semibold text-white mb-2">Notes:</h3>
-            <ul class="list-disc list-inside text-slate-400 space-y-2">
-                <li>This pie chart shows the distribution of goods and services across the new tax slabs.</li>
-                <li>The chart highlights the majority of items now falling under the **5%** and **18%** rates, making the tax structure much simpler.</li>
-                <li>A portion of items are now tax-exempt (0%), providing significant relief on essential goods.</li>
-            </ul>
-        </section>
-    </div>
-
-    <div id="page-rate-migration" class="page-content hidden">
-        <section class="chart-gradient p-6 rounded-xl shadow-lg border border-slate-700 h-80 flex flex-col mb-6">
-            <h2 class="text-lg font-semibold text-slate-300 mb-4">GST Rate Migration</h2>
-            <div class="flex-grow flex items-center justify-center">
-                <canvas id="barChart"></canvas>
+        </div>
+        <!-- P75 Project Modal -->
+        <div id="p75-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+            <div class="modal-content w-full max-w-3xl max-h-[90vh] glass-effect-dark text-white rounded-3xl shadow-lg p-6 md:p-8 overflow-y-auto scrollable-content">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl md:text-3xl font-bold">P75 Submarine Programme Update</h2>
+                    <button id="close-p75-modal" class="text-white/70 hover:text-white text-3xl">&times;</button>
+                </div>
+                <div class="text-center mb-8">
+                    <p class="text-lg text-gray-300">CFF Fluid Control secures a major contract from Mazagon Dock Shipbuilders Ltd.</p>
+                </div>
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-center">
+                    <div class="bg-white/5 p-4 rounded-xl flex-1"><h4 class="font-bold text-lg">Mazagon Dock (MDL)</h4><p class="text-sm text-gray-400">Prime Shipbuilder</p></div>
+                    <svg class="w-12 h-12 text-blue-400 transform md:-rotate-0 rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                    <div class="border-2 border-dashed border-blue-400 p-4 rounded-xl flex-1"><h4 class="font-bold text-2xl text-blue-300">₹24.16 Cr</h4><p class="text-sm text-gray-400">Contract for Towed Wire Antenna</p></div>
+                    <svg class="w-12 h-12 text-blue-400 transform md:-rotate-0 rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                    <div class="bg-white/5 p-4 rounded-xl flex-1"><h4 class="font-bold text-lg">CFF Fluid Control</h4><p class="text-sm text-gray-400">Equipment Supplier</p></div>
+                </div>
+                <div class="mt-8 pt-6 border-t border-white/10 text-center"><h4 class="font-bold text-lg mb-2">Project Timeline</h4><p class="bg-green-500/20 text-green-300 font-semibold py-2 px-4 rounded-full inline-block">Supply to be completed over the next 2 years</p></div>
+                <div class="mt-8 pt-6 border-t border-white/10 text-center">
+                    <a href="https://www.business-standard.com/markets/capital-market-news/cff-fluid-control-gains-on-bagging-rs-24-cr-order-for-indian-navy-s-p75-project-125090400461_1.html" target="_blank" rel="noopener noreferrer" class="bg-white/10 text-white font-bold py-3 px-8 rounded-full hover:bg-white/20 transition-all duration-300 inline-block">
+                        Read Full Article
+                    </a>
+                </div>
             </div>
-        </section>
-        <section class="p-6">
-            <h3 class="text-xl font-semibold text-white mb-2">Notes:</h3>
-            <ul class="list-disc list-inside text-slate-400 space-y-2">
-                <li>This bar chart shows the GST rates for five key categories of goods, **before** and **after** the recent tax rationalization.</li>
-                <li>It highlights the significant tax burden reduction on common household items, consumer electronics, and agricultural products.</li>
-                <li>The chart visually represents the government's push for a simpler tax structure and the direct benefits to consumers.</li>
-            </ul>
-        </section>
-    </div>
+        </div>
 
+        <!-- Trade Infographic Modal -->
+        <div id="trade-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+            <div class="modal-content w-full max-w-4xl max-h-[90vh] glass-effect-dark text-white rounded-3xl shadow-lg p-6 md:p-8 overflow-y-auto scrollable-content">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl md:text-3xl font-bold">India's Trade with Russia & China</h2>
+                    <button id="close-trade-modal" class="text-white/70 hover:text-white text-3xl">&times;</button>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 text-center">Trade Volume (2023-24)</h3>
+                        <div class="bg-white/5 p-4 rounded-xl h-80">
+                            <canvas id="tradeBarChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-bold text-lg mb-2 flex items-center"><span class="text-lg mr-2">🇷🇺</span> India-Russia Trade</h4>
+                            <div class="bg-white/5 p-4 rounded-xl text-sm">
+                                <p class="font-semibold mb-2">Key Exports to Russia:</p>
+                                <ul class="list-disc list-inside text-gray-300 space-y-1"><li>Organic chemicals, pharmaceuticals, electronics</li></ul>
+                                <p class="font-semibold mt-3 mb-2">Key Imports from Russia:</p>
+                                <ul class="list-disc list-inside text-gray-300 space-y-1"><li>Crude oil, coal, fertilisers, diamonds</li></ul>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-2 flex items-center"><span class="text-lg mr-2">🇨🇳</span> India-China Trade</h4>
+                            <div class="bg-white/5 p-4 rounded-xl text-sm">
+                                <p class="font-semibold mb-2">Key Exports to China:</p>
+                                <ul class="list-disc list-inside text-gray-300 space-y-1"><li>Iron ore, cotton, organic chemicals</li></ul>
+                                <p class="font-semibold mt-3 mb-2">Key Imports from China:</p>
+                                <ul class="list-disc list-inside text-gray-300 space-y-1"><li>Electronics, machinery, organic chemicals</li></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <div class="mt-8 pt-6 border-t border-white/10 text-center">
+                    <a href="https://www.aljazeera.com/news/2025/9/3/how-much-do-india-russia-china-trade-and-what-goods-do-they-buy" target="_blank" rel="noopener noreferrer" class="bg-white/10 text-white font-bold py-3 px-8 rounded-full hover:bg-white/20 transition-all duration-300 inline-block">
+                        Read Full Article
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- GST Infographic Modal -->
+        <div id="gst-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="modal-content w-full max-w-4xl max-h-[90vh] glass-effect-dark text-white rounded-3xl shadow-lg p-6 md:p-8 overflow-y-auto"><div class="flex justify-between items-center mb-6"><h2 class="text-2xl md:text-3xl font-bold">India's GST Reforms</h2><button id="close-gst-modal" class="text-white/70 hover:text-white text-3xl">&times;</button></div><div class="mt-4 p-4 md:p-6 bg-yellow-500/20 text-yellow-200 rounded-lg shadow-inner border-l-4 border-yellow-400"><p class="font-semibold text-sm md:text-base">Disclaimer: This is a hypothetical representation and not official data.</p></div><div class="flex justify-center my-8 bg-black/20 rounded-full p-1 flex-wrap"><button class="gst-tab-button flex-1 px-4 py-2 text-sm font-medium text-gray-300 text-center rounded-full active" data-tab="1">Tax Structure</button><button class="gst-tab-button flex-1 px-4 py-2 text-sm font-medium text-gray-300 text-center rounded-full" data-tab="2">Key Items</button><button class="gst-tab-button flex-1 px-4 py-2 text-sm font-medium text-gray-300 text-center rounded-full" data-tab="3">Infographics</button></div><div id="gst-content1" class="gst-tab-content"><div class="grid md:grid-cols-2 gap-6"><div class="p-6 rounded-xl bg-white/5"><p class="font-bold text-lg mb-2">Two Main Slabs</p><ul class="list-disc list-inside space-y-2"><li><span class="font-bold">5%:</span> Essentials</li><li><span class="font-bold">18%:</span> Most goods/services</li></ul></div><div class="p-6 rounded-xl bg-white/5"><p class="font-bold text-lg mb-2">New 40% Slab</p><p>For luxury items.</p></div></div></div><div id="gst-content2" class="gst-tab-content hidden"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4"><div class="p-4 rounded-lg bg-green-500/20"><h3 class="font-bold text-green-300 mb-2">Tax-Free (0%)</h3><ul class="list-disc list-inside space-y-1 text-sm"><li>Life-saving Drugs</li><li>Insurance</li></ul></div><div class="p-4 rounded-lg bg-blue-500/20"><h3 class="font-bold text-blue-300 mb-2">5% GST</h3><ul class="list-disc list-inside space-y-1 text-sm"><li>Daily Essentials, Mobiles, etc.</li></ul></div><div class="p-4 rounded-lg bg-gray-500/20"><h3 class="font-bold text-gray-300 mb-2">18% GST</h3><ul class="list-disc list-inside space-y-1 text-sm"><li>Dishwashers, cement, etc.</li></ul></div><div class="p-4 rounded-lg bg-red-500/20"><h3 class="font-bold text-red-300 mb-2">40% GST</h3><ul class="list-disc list-inside space-y-1 text-sm"><li>High-end cars, tobacco, etc.</li></ul></div></div></div><div id="gst-content3" class="gst-tab-content hidden"><div class="grid md:grid-cols-2 gap-8"><div class="bg-white/5 p-4 rounded-xl"><h3 class="text-lg font-semibold mb-2 text-center">GST Slab Distribution</h3><div class="h-64"><canvas id="pieChart"></canvas></div></div><div class="bg-white/5 p-4 rounded-xl"><h3 class="text-lg font-semibold mb-2 text-center">Pre- & Post-Reform Rates</h3><div class="h-64"><canvas id="barChart"></canvas></div></div></div></div><div class="mt-8 pt-6 border-t border-white/10 text-center"><a href="https://indianexpress.com/article/business/gst-council-approves-two-tier-tax-implemented-september-22-10228654/" target="_blank" rel="noopener noreferrer" class="bg-white/10 text-white font-bold py-3 px-8 rounded-full hover:bg-white/20 transition-all duration-300 inline-block">Read Full Article</a></div></div></div>
+        <!-- PYQ Modal -->
+        <div id="pyq-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="modal-content w-full max-w-3xl max-h-[90vh] glass-effect-dark text-white rounded-3xl shadow-lg flex flex-col"><div class="p-6 border-b border-white/10 flex justify-between items-center"><h3 class="text-2xl font-bold">Previous Year Papers</h3><button id="close-pyq-modal" class="text-white/70 hover:text-white text-3xl">&times;</button></div><div class="p-6 flex-shrink-0"><div class="flex justify-center bg-black/20 rounded-full p-1"><button class="pyq-tab-button flex-1 py-2 text-sm font-semibold rounded-full" data-exam="cds">CDS</button><button class="pyq-tab-button flex-1 py-2 text-sm font-semibold rounded-full active" data-exam="nda">NDA</button></div></div><div id="pyq-accordion-container" class="overflow-y-auto px-6 pb-6 flex-grow scrollable-content"></div></div></div>
+        <!-- SSB Practice Modal -->
+        <div id="ssb-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="modal-content w-full max-w-4xl glass-effect-dark text-white rounded-3xl shadow-lg p-6 md:p-8"><div class="flex justify-between items-center mb-6"><h3 class="text-2xl md:text-3xl font-bold">Premium SSB Practice</h3><button id="close-ssb-modal" class="text-white/70 hover:text-white text-3xl">&times;</button></div><p class="text-gray-300 mb-8 text-center md:text-left">Select a module to begin your psych and GTO preparation.</p><div class="grid grid-cols-2 md:grid-cols-3 gap-6"><div class="ssb-drill-card" data-drill="oir"><div class="bg-white/5 p-5 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer h-full flex flex-col justify-center"><div class="inline-block bg-blue-500/20 text-blue-300 rounded-xl p-3 mb-3"><svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg></div><h4 class="font-bold text-lg">OIR</h4><p class="text-sm text-gray-400">Officer Intelligence</p></div></div><div class="ssb-drill-card" data-drill="ppdt"><div class="bg-white/5 p-5 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer h-full flex flex-col justify-center"><div class="inline-block bg-green-500/20 text-green-300 rounded-xl p-3 mb-3"><svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></div><h4 class="font-bold text-lg">PPDT</h4><p class="text-sm text-gray-400">Picture Perception</p></div></div><div class="ssb-drill-card" data-drill="wat"><div class="bg-white/5 p-5 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer h-full flex flex-col justify-center"><div class="inline-block bg-purple-500/20 text-purple-300 rounded-xl p-3 mb-3"><svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg></div><h4 class="font-bold text-lg">WAT</h4><p class="text-sm text-gray-400">Word Association</p></div></div><div class="ssb-drill-card" data-drill="tat"><div class="bg-white/5 p-5 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer h-full flex flex-col justify-center"><div class="inline-block bg-yellow-500/20 text-yellow-300 rounded-xl p-3 mb-3"><svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg></div><h4 class="font-bold text-lg">TAT</h4><p class="text-sm text-gray-400">Thematic Apperception</p></div></div><div class="ssb-drill-card" data-drill="srt"><div class="bg-white/5 p-5 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer h-full flex flex-col justify-center"><div class="inline-block bg-red-500/20 text-red-300 rounded-xl p-3 mb-3"><svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg></div><h4 class="font-bold text-lg">SRT</h4><p class="text-sm text-gray-400">Situation Reaction</p></div></div><div class="ssb-drill-card" data-drill="gpe"><div class="bg-white/5 p-5 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer h-full flex flex-col justify-center"><div class="inline-block bg-indigo-500/20 text-indigo-300 rounded-xl p-3 mb-3"><svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg></div><h4 class="font-bold text-lg">GPE</h4><p class="text-sm text-gray-400">Group Planning</p></div></div></div></div></div>
+        <!-- PPDT Sets Modal -->
+        <div id="ppdt-sets-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="modal-content w-full max-w-4xl max-h-[90vh] glass-effect-dark text-white rounded-3xl shadow-lg flex flex-col"><div class="p-6 border-b border-white/10 flex justify-between items-center"><h3 class="text-2xl font-bold">PPDT Practice Sets</h3><button id="close-ppdt-sets-modal" class="text-white/70 hover:text-white text-3xl">&times;</button></div><div class="p-6 overflow-y-auto scrollable-content"><div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"><!-- PPDT set cards injected here --></div></div></div></div>
+        <!-- PPDT Instruction Modal -->
+        <div id="ppdt-instruction-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="modal-content w-full max-w-3xl max-h-[90vh] glass-effect-dark text-white rounded-3xl shadow-lg flex flex-col"><div class="p-6 border-b border-white/10 flex justify-between items-center"><h3 id="ppdt-instruction-title" class="text-2xl font-bold">PPDT Set 1 - Instructions</h3><button id="close-ppdt-instruction-modal" class="text-white/70 hover:text-white text-3xl">&times;</button></div><div class="p-6 md:p-8 overflow-y-auto scrollable-content text-gray-300"><h4 class="font-bold text-lg text-white mb-2">Procedure of the Test:</h4><p class="mb-4">You will be shown a picture for 30 seconds. Afterwards, you will have 1 minute to note down details and 4 minutes to write a story.</p><div class="space-y-3"><div class="bg-white/10 p-4 rounded-lg"><strong>Step 1:</strong> Observe the picture for 30 seconds.</div><div class="bg-white/10 p-4 rounded-lg"><strong>Step 2:</strong> Fill in details in the box within 1 minute.</div><div class="bg-white/10 p-4 rounded-lg"><strong>Step 3:</strong> Write a story (100-120 words) in 4 minutes about what led to the situation, what is happening, and the outcome.</div></div><h4 class="font-bold text-lg text-white mt-6 mb-2">Things to Remember:</h4><ul class="list-disc list-inside space-y-2"><li>Your story must be positive and realistic.</li><li>The hero should exhibit leadership qualities.</li><li>Ensure your handwriting is legible.</li></ul></div><div class="p-6 mt-auto border-t border-white/10"><button id="start-ppdt-test-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-5 rounded-full hover:bg-blue-700 transition-transform hover:scale-105">Start Test</button></div></div></div>
+        <!-- PPDT Test Modal -->
+        <div id="ppdt-test-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="modal-content w-full max-w-6xl max-h-[90vh] glass-effect-dark text-white rounded-3xl shadow-lg flex flex-col"><div class="p-4 border-b border-white/10 flex justify-between items-center"><div class="flex items-center gap-4"><button id="ppdt-back-btn" class="text-white/70 hover:text-white text-sm font-bold">&larr; Back</button><h3 id="ppdt-test-title" class="text-xl font-bold">PPDT Test</h3></div><div class="flex items-center gap-4"><div id="ppdt-timer" class="text-2xl font-bold text-yellow-300">04:30</div><button id="ppdt-restart-btn" class="bg-white/10 text-white text-xs font-bold px-3 py-1.5 rounded-full hover:bg-white/20 transition">Restart</button></div></div><div class="p-6 flex-grow overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-6"><div id="ppdt-image-container" class="flex items-center justify-center bg-black/20 rounded-2xl p-4"><img id="ppdt-test-image" src="" alt="PPDT Picture" class="max-h-full max-w-full rounded-lg"></div><div class="flex flex-col gap-4"><div class="flex-shrink-0"><label for="ppdt-details-textarea" class="font-bold mb-2 block">Characters, Mood, Action (1 min)</label><textarea id="ppdt-details-textarea" rows="4" class="w-full p-3 rounded-lg text-sm text-gray-200 placeholder-gray-500 transition" placeholder="Note down your initial observations here..."></textarea></div><div class="flex flex-col flex-grow"><label for="ppdt-story-textarea" class="font-bold mb-2 block">Story (4 mins)</label><textarea id="ppdt-story-textarea" class="w-full h-full flex-grow p-3 rounded-lg text-gray-200 placeholder-gray-500 transition" placeholder="Write your story here..."></textarea></div></div></div><div class="p-6 border-t border-white/10 flex justify-end"><button id="ppdt-analyze-btn" class="bg-purple-600 text-white font-bold py-2 px-5 rounded-full hover:bg-purple-700 transition-transform hover:scale-105 disabled:opacity-50" disabled>✨ Analyze My Story</button></div></div></div>
+        <!-- PPDT Analysis Modal -->
+        <div id="ppdt-analysis-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="modal-content w-full max-w-2xl max-h-[90vh] glass-effect-dark text-white rounded-3xl shadow-lg flex flex-col"><div class="p-6 border-b border-white/10 flex justify-between items-center"><h3 class="text-2xl font-bold">PPDT Story Analysis</h3><button id="close-ppdt-analysis-modal" class="text-white/70 hover:text-white text-3xl">&times;</button></div><div id="ppdt-analysis-content" class="p-6 overflow-y-auto scrollable-content"></div></div></div>
+        <!-- Psych Test Selection Modal -->
+        <div id="psych-set-selection-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="modal-content w-full max-w-xl max-h-[90vh] glass-effect-dark text-white rounded-3xl shadow-lg flex flex-col"><div class="p-6 border-b border-white/10 flex justify-between items-center"><h3 id="psych-set-selection-title" class="text-2xl font-bold">Select Set</h3><button id="close-psych-set-selection-modal" class="text-white/70 hover:text-white text-3xl">&times;</button></div><div class="p-6 overflow-y-auto scrollable-content"><div id="psych-set-list" class="grid grid-cols-2 md:grid-cols-4 gap-6"></div></div></div></div>
+        <!-- Psych Test Modal -->
+        <div id="psych-test-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="modal-content w-full max-w-3xl max-h-[90vh] glass-effect-dark text-white rounded-3xl shadow-lg flex flex-col"><div class="p-4 border-b border-white/10 flex justify-between items-center"><h3 id="psych-test-title" class="text-xl font-bold">Test in Progress</h3><div id="psych-test-progress" class="text-sm font-semibold"></div><div id="psych-test-timer" class="text-2xl font-bold text-yellow-300"></div></div><div class="p-6 flex-grow flex flex-col items-center justify-center"><div id="psych-test-stimulus" class="text-2xl md:text-3xl font-bold mb-6 text-center leading-relaxed"></div><textarea id="psych-test-textarea" class="w-full p-3 rounded-lg text-lg text-gray-200 placeholder-gray-500 transition" rows="3" placeholder="Your response..."></textarea></div></div></div>
+        
+        <!-- Mock Test Selection Modal -->
+        <div id="mock-test-selection-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+            <div class="modal-content w-full max-w-4xl max-h-[90vh] glass-effect-dark text-white rounded-3xl shadow-lg flex flex-col">
+                <div class="p-6 border-b border-white/10 flex justify-between items-center">
+                    <div class="flex items-center">
+                        <button id="mock-test-back-btn" class="hidden text-white/70 hover:text-white mr-4">&larr; Back</button>
+                        <h3 id="mock-test-title" class="text-2xl font-bold">Select Examination</h3>
+                    </div>
+                    <button id="close-mock-test-modal" class="text-white/70 hover:text-white text-3xl">&times;</button>
+                </div>
+                <div class="p-6 overflow-y-auto scrollable-content flex-grow">
+                    <div id="mock-test-view-exam">
+                        <p class="text-center text-gray-300 mb-6">Choose the exam you want to practice for.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div data-exam-select="cds" class="bg-white/5 p-6 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer">
+                                <h4 class="font-bold text-xl">CDS Mock Tests</h4>
+                            </div>
+                            <div data-exam-select="nda" class="bg-white/5 p-6 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer opacity-50">
+                                <h4 class="font-bold text-xl">NDA Mock Tests</h4>
+                                <p class="text-sm text-gray-400">(Coming Soon)</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="mock-test-view-cds-sets" class="hidden">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                            <div data-mock-set="1" class="bg-white/5 p-6 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer flex justify-center items-center h-24"><h4 class="font-bold text-lg">Mock Test 1</h4></div>
+                            <div data-mock-set="2" class="bg-white/5 p-6 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer flex justify-center items-center h-24"><h4 class="font-bold text-lg">Mock Test 2</h4></div>
+                            <div data-mock-set="3" class="bg-white/5 p-6 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer flex justify-center items-center h-24"><h4 class="font-bold text-lg">Mock Test 3</h4></div>
+                            <div data-mock-set="4" class="bg-white/5 p-6 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer flex justify-center items-center h-24"><h4 class="font-bold text-lg">Mock Test 4</h4></div>
+                        </div>
+                    </div>
+                    <div id="mock-test-view-cds-subjects" class="hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div data-subject-select="english" class="bg-white/5 p-6 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer"><h4 class="font-bold text-lg">English</h4></div>
+                            <div data-subject-select="gk" class="bg-white/5 p-6 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer"><h4 class="font-bold text-lg">General Knowledge</h4></div>
+                            <div data-subject-select="maths" class="bg-white/5 p-6 rounded-2xl text-center hover:bg-white/10 transition-all duration-300 cursor-pointer"><h4 class="font-bold text-lg">Mathematics</h4></div>
+                        </div>
+                    </div>
+                     <div id="mock-test-view-english-topics" class="hidden">
+                        <p class="text-center text-gray-300 mb-6">Select a topic to start the quiz.</p>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center">
+                            <div data-topic-select="idioms" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Idioms</div>
+                            <div data-topic-select="readingComprehension" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Reading Comprehension</div>
+                            <div data-topic-select="sentenceArrangement" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Sentence Arrangement</div>
+                            <div data-topic-select="synonymsAntonyms" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Synonyms & Antonyms</div>
+                            <div data-topic-select="fillInBlanks" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Fill in the Blanks</div>
+                            <div data-topic-select="orderingOfSentence" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Ordering of Sentence</div>
+                            <div data-topic-select="basicGrammar" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Basic Grammar</div>
+                            <div data-topic-select="errorSpotting" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Error Spotting</div>
+                            <div data-topic-select="orderingWords" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Ordering Words</div>
+                            <div data-topic-select="sentenceImprovement" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Sentence Improvement</div>
+                            <div data-topic-select="jumbledSentences" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Jumbled Sentences</div>
+                        </div>
+                    </div>
+                    <div id="mock-test-view-gk-topics" class="hidden">
+                        <p class="text-center text-gray-300 mb-6">Select a topic to start the quiz.</p>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center">
+                            <div data-topic-select="history" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">History</div>
+                            <div data-topic-select="geography" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Geography</div>
+                            <div data-topic-select="polity" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Indian Polity</div>
+                            <div data-topic-select="economy" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Economy</div>
+                            <div data-topic-select="physics" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Physics</div>
+                            <div data-topic-select="chemistry" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Chemistry</div>
+                            <div data-topic-select="biology" class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition cursor-pointer text-sm">Biology</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- CDS Quiz Modal -->
+        <div id="quiz-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div id="quiz-content" class="modal-content w-full max-w-2xl glass-effect-dark text-white rounded-3xl shadow-lg p-6 md:p-8"></div></div>
+        <!-- Quiz Result Modal -->
+        <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="modal-content w-full max-w-md glass-effect-dark text-white rounded-3xl shadow-lg p-8 text-center"><h3 class="text-2xl font-bold mb-4">Quiz Complete!</h3><p class="text-gray-300 mb-6">Here's how you did:</p><div id="result-score" class="result-score text-6xl font-bold text-green-400 mb-2"></div><p id="result-text" class="font-semibold mb-6"></p><div id="quiz-review-container" class="mt-4 text-left"></div><button id="close-result-modal" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-full hover:bg-blue-700 transition-all duration-300 w-full mt-4">Close</button></div></div>
+    </div>
+    
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const articleData = {
-                revenueLoss: 47700,
-                taxSlabs: {
-                    merit: "5%",
-                    standard: "18%",
-                    demerit: "40%"
-                },
-                implementationDate: new Date('2025-09-22'),
-                itemsAffected: 70
+    document.addEventListener('DOMContentLoaded', () => {
+        const newsData = [ 
+            { 
+                id: 2, 
+                title: "India-Russia-China Trade", 
+                category: "Geopolitics", 
+                tags: ["Trade", "Economy"], 
+                summary: "An analysis of the complex trade relationships between the three Asian giants.", 
+                stat: "$180Bn+", 
+                statLabel: "Combined Trade", 
+                img: "https://media.assettype.com/deccanherald%2F2024-10-23%2F04n1nait%2FPTI10232024000210A.jpg?w=undefined&auto=format%2Ccompress&fit=max" 
+            }, 
+            { 
+                id: 3, 
+                title: "P75 Project Contract", 
+                category: "Naval Defence", 
+                tags: ["MDL", "Submarine", "Indian Navy"], 
+                summary: "CFF Fluid Control bags a ₹24.16 crore order for the Indian Navy's P75 Submarine Programme.", 
+                stat: "₹24.16 Cr", 
+                statLabel: "Contract Value", 
+                img: "https://raksha-anirveda.com/wp-content/uploads/2023/07/Submarine-Project-75-I.webp"
+            }, 
+            { 
+                id: 4, 
+                title: "Afghanistan Earthquake", 
+                category: "Humanitarian", 
+                tags: ["Disaster", "Afghanistan"], 
+                summary: "Powerful earthquakes and aftershocks have devastated Herat province, with a rising death toll.", 
+                stat: "2,200+", 
+                statLabel: "Estimated Deaths", 
+                img: "https://ichef.bbci.co.uk/ace/standard/1024/cpsprodpb/1562/live/da4dfce0-8721-11f0-8539-299a7a7c0d9c.jpg"
+            },
+            { 
+                id: 1, 
+                title: "GST Tax Rate Reforms", 
+                category: "Economy", 
+                tags: ["Finance", "Policy"], 
+                summary: "Explore the new GST structure set for 2025 in this interactive infographic.", 
+                stat: "3 Slabs", 
+                statLabel: "New Structure", 
+                img: "https://t3.ftcdn.net/jpg/13/40/33/28/360_F_1340332859_4ohqoWzVgTUWgXgbdObFzIcQStKCdr6f.jpg"
+            } 
+        ];
+        const ndaPapersData = { "2025": [ { name: "NDA & NA (I) 2025", subjects: [{name: "Maths", link:"https://upsc.gov.in/sites/default/files/QP-NDA-NA-I-25-MATHEMATICS-150425.pdf"}, {name:"GAT", link:"https://upsc.gov.in/sites/default/files/QP-NDA-NA-I-25-GENERAL-ABILITY-TEST-150425.pdf"}] }, { name: "NDA & NA (II) 2025", subjects: [{name: "Maths", link:"#"}, {name:"GAT", link:"#"}] } ], "2024": [ { name: "NDA & NA (I) 2024", subjects: [{name: "Maths", link:"https://upsc.gov.in/sites/default/files/QP_NDANAI2024_MATHEMATICS_22042024.pdf"}, {name:"GAT", link:"https://upsc.gov.in/sites/default/files/QP_NDANAI2024_GENERAL-ABILITY-TEST_22042024.pdf"}] }, { name: "NDA & NA (II) 2024", subjects: [{name: "Maths", link:"https://upsc.gov.in/sites/default/files/QP-NDA-NA-II-24-MATHEMATICS-020924.pdf"}, {name:"GAT", link:"https://upsc.gov.in/sites/default/files/QP-NDA-NA-II-24-GENERAL-ABILITY-TEST-020924.pdf"}] } ], "2023": [ { name: "NDA & NA (I) 2023", subjects: [{name: "Maths", link:"https://upsc.gov.in/sites/default/files/QP-NDA-I-23-MATHEMATICS-170423.pdf"}, {name:"GAT", link:"https://upsc.gov.in/sites/default/files/QP-NDA-I-23-GENERAL-ABILITY-TEST-170423.pdf"}] }, { name: "NDA & NA (II) 2023", subjects: [{name: "Maths", link:"https://upsc.gov.in/sites/default/files/QP-NDANA-II-2023-Maths-04092023.pdf"}, {name:"GAT", link:"https://upsc.gov.in/sites/default/files/QP-NDANA-II-2023-GAT-04092023.pdf"}] } ], "2022": [ { name: "NDA & NA (I) 2022", subjects: [{name: "Maths", link:"#"}, {name:"GAT", link:"#"}] }, { name: "NDA & NA (II) 2022", subjects: [{name: "Maths", link:"https://upsc.gov.in/sites/default/files/QP-NDA-II-MATHEMATICS-050922.pdf"}, {name:"GAT", link:"https://upsc.gov.in/sites/default/files/QP-NDA-II-22-GENERAL-ABILITY-TEST-050922.pdf"}] } ], "2021": [ { name: "NDA & NA (I) 2021", subjects: [{name: "Maths", link:"#"}, {name:"GAT", link:"#"}] }, { name: "NDA & NA (II) 2021", subjects: [{name: "Maths", link:"#"}, {name:"GAT", link:"#"}] } ] };
+        const cdsPapersData = { "2025": [ { name: "CDS (I) 2025", subjects: [{name: "English", link:"https://upsc.gov.in/sites/default/files/QP-CDSE-I-25-ENGLISH-150425.pdf"}, {name:"GK", link:"https://upsc.gov.in/sites/default/files/QP-CDSE-I-25-GENERAL-KNOWLEDGE-150425.pdf"}, {name:"Maths", link:"https://upsc.gov.in/sites/default/files/QP-CDSE-I-25-ELEMENTARY-MATHEMATICS-150425.pdf"}] }, { name: "CDS (II) 2025", subjects: [{name: "English", link:"#"}, {name:"GK", link:"#"}, {name:"Maths", link:"#"}] } ], "2024": [ { name: "CDS (I) 2024", subjects: [{name: "English", link:"https://upsc.gov.in/sites/default/files/QP_CDSI2024_ENGLISH_22042024.pdf"}, {name:"GK", link:"https://upsc.gov.in/sites/default/files/QP_CDSI2024_GENERAL-KNOWLEDGE_22042024.pdf"}, {name:"Maths", link:"https://upsc.gov.in/sites/default/files/QP_CDSI2024_ELEMENTARY-MATHEMATICS_22042024.pdf"}] }, { name: "CDS (II) 2024", subjects: [{name: "English", link:"https://upsc.gov.in/sites/default/files/QP-CDSE-II-24-ENGLISH-020924.pdf"}, {name:"GK", link:"https://upsc.gov.in/sites/default/files/QP-CDSE-II-24-GENERAL-KNOWLEDGE-020924.pdf"}, {name:"Maths", link:"https://upsc.gov.in/sites/default/files/QP-CDSE-II-24-ELEMENTARY-MATHEMATICS-020924.pdf"}] } ], "2023": [ { name: "CDS (I) 2023", subjects: [{name: "English", link:"https://upsc.gov.in/sites/default/files/QP-CDSE-I-23-ENGLISH-170423.pdf"}, {name:"GK", link:"https://upsc.gov.in/sites/default/files/QP-CDSE-I-23-GENERAL-KNOWLEDGE-170423.pdf"}, {name:"Maths", link:"https://upsc.gov.in/sites/default/files/QP-CDSE-I-23-ELEMENTARY-MATHEMATICS-170423.pdf"}] }, { name: "CDS (II) 2023", subjects: [{name: "English", link:"https://upsc.gov.in/sites/default/files/QP-CDSE-II-2023-Eng-04092023.pdf"}, {name:"GK", link:"https://upsc.gov.in/sites/default/files/QP-CDSE-II-2023-GK-04092023.pdf"}, {name:"Maths", link:"https://upsc.gov.in/sites/default/files/QP-CDSE-II-2023-EleMath-04092023.pdf"}] } ], "2022": [ { name: "CDS (I) 2022", subjects: [{name: "English", link:"#"}, {name:"GK", link:"#"}, {name:"Maths", link:"#"}] }, { name: "CDS (II) 2022", subjects: [{name: "English", link:"https://upsc.gov.in/sites/default/files/QP-CDS-II-22-ENGLISH-050922.pdf"}, {name:"GK", link:"https://upsc.gov.in/sites/default/files/QP-CDS-II-22-GENERAL-KNOWLEDGE-050922.pdf"}, {name:"Maths", link:"https://upsc.gov.in/sites/default/files/QP-CDS-II-22-ELEMENTARY-MATHEMATICS-050922.pdf"}] } ], "2021": [ { name: "CDS (I) 2021", subjects: [{name: "English", link:"#"}, {name:"GK", link:"#"}, {name:"Maths", link:"#"}] }, { name: "CDS (II) 2021", subjects: [{name: "English", link:"#"}, {name:"GK", link:"#"}, {name:"Maths", link:"#"}] } ] };
+        const quizData = {
+             'history': [
+                { question: "The 'Doctrine of Lapse' was introduced by:", options: ["Lord Canning", "Lord Dalhousie", "Lord Curzon", "Lord Mountbatten"], answer: 1 },
+                { question: "The Indus Valley Civilization is also known as:", options: ["Mesopotamian Civilization", "Harappan Civilization", "Egyptian Civilization", "Vedic Civilization"], answer: 1 },
+                { question: "Who was the founder of the Mauryan Empire?", options: ["Ashoka", "Bindusara", "Chandragupta Maurya", "Kanishka"], answer: 2 },
+                { question: "The Third Battle of Panipat was fought between:", options: ["Marathas and Afghans", "Mughals and Rajputs", "British and French", "Sikhs and Mughals"], answer: 0 },
+                { question: "The 'Quit India Movement' was launched in:", options: ["1930", "1942", "1945", "1920"], answer: 1 },
+                { question: "Who wrote the 'Arthashastra'?", options: ["Kalidasa", "Kautilya (Chanakya)", "Harisena", "Banabhatta"], answer: 1 },
+                { question: "The 'Jallianwala Bagh massacre' took place in which city?", options: ["Lahore", "Delhi", "Amritsar", "Kolkata"], answer: 2 },
+                { question: "The title 'Viceroy' was introduced in India in which year?", options: ["1773", "1858", "1909", "1935"], answer: 1 },
+                { question: "The 'Poona Pact' was an agreement between:", options: ["Gandhi and Jinnah", "Nehru and Ambedkar", "Gandhi and Ambedkar", "Tilak and Gokhale"], answer: 2 },
+                { question: "Who is known as the 'Father of the Indian Renaissance'?", options: ["Swami Vivekananda", "Dayanand Saraswati", "Raja Ram Mohan Roy", "Ishwar Chandra Vidyasagar"], answer: 2 }
+            ],
+            'geography': [
+                { question: "Which is the highest peak in the Western Ghats?", options: ["Anamudi", "Doddabetta", "Kalsubai", "Mullayanagiri"], answer: 0 },
+                { question: "The 'Narmada' river originates from:", options: ["Amarkantak Plateau", "Satpura Range", "Vindhya Range", "Maikal Hills"], answer: 0 },
+                { question: "Which state is the largest producer of coffee in India?", options: ["Kerala", "Tamil Nadu", "Karnataka", "Andhra Pradesh"], answer: 2 },
+                { question: "The 'Sundarbans' delta is formed by which rivers?", options: ["Ganga and Yamuna", "Ganga and Brahmaputra", "Mahanadi and Godavari", "Krishna and Kaveri"], answer: 1 },
+                { question: "Which is the largest freshwater lake in India?", options: ["Dal Lake", "Wular Lake", "Chilika Lake", "Sambhar Lake"], answer: 1 },
+                { question: "The 'Equator' does NOT pass through which of these continents?", options: ["South America", "Africa", "Asia", "Europe"], answer: 3 },
+                { question: "'El Niño' is a phenomenon that occurs in which ocean?", options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"], answer: 3 },
+                { question: "The 'Tropic of Cancer' passes through how many Indian states?", options: ["6", "7", "8", "9"], answer: 2 },
+                { question: "Which country is known as the 'Land of the Rising Sun'?", options: ["China", "South Korea", "Japan", "Thailand"], answer: 2 },
+                { question: "What is the capital of Australia?", options: ["Sydney", "Melbourne", "Canberra", "Perth"], answer: 2 }
+            ],
+            'polity': [
+                { question: "Who is the custodian of the Indian Constitution?", options: ["President of India", "Prime Minister of India", "Parliament of India", "Supreme Court of India"], answer: 3 },
+                { question: "The 'Preamble' to the Indian Constitution was amended by which amendment?", options: ["42nd Amendment", "44th Amendment", "52nd Amendment", "61st Amendment"], answer: 0 },
+                { question: "Which Article deals with the 'Right to Equality'?", options: ["Article 14-18", "Article 19-22", "Article 23-24", "Article 25-28"], answer: 0 },
+                { question: "The concept of 'Judicial Review' in India is taken from which country?", options: ["USA", "UK", "Canada", "Australia"], answer: 0 },
+                { question: "What is the minimum age to be appointed as the Governor of a state?", options: ["25 years", "30 years", "35 years", "40 years"], answer: 2 },
+                { question: "The 'Money Bill' can only be introduced in:", options: ["Lok Sabha", "Rajya Sabha", "Either House", "Joint Session"], answer: 0 },
+                { question: "Who administers the oath of office to the President of India?", options: ["Prime Minister", "Vice President", "Chief Justice of India", "Speaker of Lok Sabha"], answer: 2 },
+                { question: "The 'Panchayati Raj' system was first introduced in which state?", options: ["Andhra Pradesh", "Rajasthan", "Gujarat", "Tamil Nadu"], answer: 1 },
+                { question: "Which part of the Constitution deals with 'Fundamental Rights'?", options: ["Part II", "Part III", "Part IV", "Part V"], answer: 1 },
+                { question: "Who has the power to declare a national emergency?", options: ["Prime Minister", "President", "Parliament", "Chief Justice of India"], answer: 1 }
+            ],
+            'economy': [
+                { question: "What is 'Fiscal Deficit'?", options: ["Total Revenue - Total Expenditure", "Total Revenue - Total Borrowings", "Total Expenditure - Total Revenue (excluding borrowings)", "Total Exports - Total Imports"], answer: 2 },
+                { question: "The 'Reserve Bank of India' was established in which year?", options: ["1921", "1935", "1947", "1950"], answer: 1 },
+                { question: "'GST' in India was implemented from:", options: ["April 1, 2017", "July 1, 2017", "January 1, 2018", "March 31, 2017"], answer: 1 },
+                { question: "Which committee recommended the establishment of 'NABARD'?", options: ["Sivaraman Committee", "Narasimham Committee", "Malhotra Committee", "Raghuram Rajan Committee"], answer: 0 },
+                { question: "What does 'Repo Rate' mean?", options: ["Rate at which RBI borrows from banks", "Rate at which banks borrow from RBI", "Rate of interest on savings accounts", "Rate of interest on fixed deposits"], answer: 1 },
+                { question: "Who is the chairman of the 'NITI Aayog'?", options: ["President", "Prime Minister", "Finance Minister", "CEO of NITI Aayog"], answer: 1 },
+                { question: "The 'Five Year Plans' in India were inspired by which country?", options: ["USA", "UK", "USSR (Soviet Union)", "Germany"], answer: 2 },
+                { question: "What is the base year for calculating India's GDP?", options: ["2004-05", "2010-11", "2011-12", "2014-15"], answer: 2 },
+                { question: "The 'Pradhan Mantri Jan Dhan Yojana' is a scheme for:", options: ["Rural housing", "Financial inclusion", "Health insurance", "LPG subsidy"], answer: 1 },
+                { question: "Which sector contributes the most to India's GDP?", options: ["Agriculture", "Manufacturing", "Services", "Mining"], answer: 2 }
+            ],
+            'physics': [
+                { question: "What is the SI unit of electric current?", options: ["Volt", "Watt", "Ohm", "Ampere"], answer: 3 },
+                { question: "A convex lens is used to correct which vision defect?", options: ["Myopia (Nearsightedness)", "Hypermetropia (Farsightedness)", "Astigmatism", "Presbyopia"], answer: 1 },
+                { question: "The phenomenon of splitting of light into its constituent colors is known as:", options: ["Reflection", "Refraction", "Dispersion", "Diffraction"], answer: 2 },
+                { question: "What is the escape velocity of Earth?", options: ["9.8 km/s", "11.2 km/s", "15.5 km/s", "7.9 km/s"], answer: 1 },
+                { question: "Which law of motion gives the measure of force?", options: ["First Law", "Second Law", "Third Law", "Law of Gravitation"], answer: 1 },
+                { question: "The sound waves in air are:", options: ["Transverse", "Longitudinal", "Electromagnetic", "Both A and B"], answer: 1 },
+                { question: "The resistance of an ideal ammeter is:", options: ["Infinite", "Zero", "Very high", "Very low"], answer: 1 },
+                { question: "What is the principle behind a nuclear reactor?", options: ["Nuclear Fusion", "Nuclear Fission", "Chemical Reaction", "Chain Reaction"], answer: 1 },
+                { question: "The sky appears blue due to:", options: ["Scattering of light", "Reflection of light", "Refraction of light", "Dispersion of light"], answer: 0 },
+                { question: "One horsepower is equal to how many watts?", options: ["746 Watts", "786 Watts", "756 Watts", "766 Watts"], answer: 0 }
+            ],
+            'chemistry': [
+                { question: "What is the chemical name for 'baking soda'?", options: ["Sodium Carbonate", "Sodium Bicarbonate", "Calcium Carbonate", "Sodium Chloride"], answer: 1 },
+                { question: "Which is the hardest substance found on Earth?", options: ["Gold", "Iron", "Diamond", "Platinum"], answer: 2 },
+                { question: "The main constituent of natural gas is:", options: ["Methane", "Ethane", "Butane", "Propane"], answer: 0 },
+                { question: "Which acid is present in lemon?", options: ["Acetic Acid", "Citric Acid", "Lactic Acid", "Tartaric Acid"], answer: 1 },
+                { question: "Brass is an alloy of:", options: ["Copper and Zinc", "Copper and Tin", "Copper and Silver", "Copper and Nickel"], answer: 0 },
+                { question: "The pH of pure water is:", options: ["6", "7", "8", "5"], answer: 1 },
+                { question: "Which gas is used in fire extinguishers?", options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"], answer: 2 },
+                { question: "The process of coating iron with zinc is called:", options: ["Galvanization", "Electroplating", "Anodizing", "Corrosion"], answer: 0 },
+                { question: "Which of the following is a noble gas?", options: ["Nitrogen", "Oxygen", "Helium", "Hydrogen"], answer: 2 },
+                { question: "The most abundant element in the Earth's crust is:", options: ["Iron", "Silicon", "Aluminum", "Oxygen"], answer: 3 }
+            ],
+            'biology': [
+                { question: "Which part of the cell is known as the 'powerhouse'?", options: ["Nucleus", "Ribosome", "Mitochondria", "Golgi Apparatus"], answer: 2 },
+                { question: "Deficiency of Vitamin C causes which disease?", options: ["Scurvy", "Rickets", "Beriberi", "Night Blindness"], answer: 0 },
+                { question: "Which is the largest gland in the human body?", options: ["Pancreas", "Liver", "Salivary Gland", "Thyroid"], answer: 1 },
+                { question: "The process by which plants prepare their food is called:", options: ["Respiration", "Photosynthesis", "Transpiration", "Germination"], answer: 1 },
+                { question: "Which blood group is known as the 'universal donor'?", options: ["A", "B", "AB", "O"], answer: 3 },
+                { question: "The study of insects is known as:", options: ["Ornithology", "Entomology", "Mycology", "Botany"], answer: 1 },
+                { question: "Which of the following is a water-borne disease?", options: ["Malaria", "Dengue", "Cholera", "Tuberculosis"], answer: 2 },
+                { question: "The pigment that gives red color to blood is:", options: ["Melanin", "Hemoglobin", "Chlorophyll", "Bilirubin"], answer: 1 },
+                { question: "Which is the longest bone in the human body?", options: ["Stapes", "Humerus", "Femur", "Tibia"], answer: 2 },
+                { question: "The functional unit of the kidney is:", options: ["Neuron", "Nephron", "Alveoli", "Villi"], answer: 1 }
+            ],
+            'maths': Array(10).fill(0).map((_, i) => ({ question: `Placeholder Maths Question ${i+1}?`, options: ["A", "B", "C", "D"], answer: 1})),
+            'idioms': [
+                { question: "What is the meaning of 'To be in a tight corner'?", options: ["In a closed room", "In a small field", "In a difficult situation", "In a meadow"], answer: 2 },
+                { question: "What does 'A chip on your shoulder' mean?", options: ["Carrying a burden", "Being angry about something that happened in the past", "A mark of distinction", "A physical ailment"], answer: 1 },
+                { question: "What is the meaning of 'To bite the dust'?", options: ["To eat voraciously", "To have nothing to eat", "To eat roots", "To fail or die"], answer: 3 },
+                { question: "What does 'To spill the beans' mean?", options: ["To reveal a secret", "To misbehave", "To keep secrets", "To talk irrelevantly"], answer: 0 },
+                { question: "What is the meaning of 'To be all at sea'?", options: ["A family voyage", "Lost and confused", "In the middle of the ocean", "A string of islands"], answer: 1 },
+                { question: "What does 'To smell a rat' mean?", options: ["To see a dead rat", "To suspect a trick or deceit", "To misunderstand", "To have a bad smell"], answer: 1 },
+                { question: "What is a 'wild goose chase'?", options: ["A fruitful search", "A pointless search", "To hunt a goose", "A long journey"], answer: 1 },
+                { question: "What does 'To throw in the towel' mean?", options: ["To fight and struggle", "To admit defeat", "To get success", "To think of a solution"], answer: 1 },
+                { question: "What does 'Once in a blue moon' mean?", options: ["Very often", "On a full moon night", "Very rarely", "Every day"], answer: 2 },
+                { question: "What is the meaning of 'To hit the nail on the head'?", options: ["To make the right point", "To hit someone", "To make a loud noise", "To work hard"], answer: 0 }
+            ],
+            'readingComprehension': [
+                { question: "Passage: The sun emits vast amounts of energy. This energy, known as solar radiation, travels through space... What is the primary source of solar radiation?", options: ["The Earth's core", "The Sun", "Cosmic rays", "Nuclear fusion on Jupiter"], answer: 1 },
+                { question: "What is the main idea of the passage?", options: ["The sun is hot", "The sun produces energy", "Space is vast", "Jupiter is a gas giant"], answer: 1 },
+                { question: "The word 'emits' is closest in meaning to:", options: ["Absorbs", "Releases", "Contains", "Destroys"], answer: 1 },
+                { question: "According to the passage, where does solar radiation travel?", options: ["Only to Earth", "Through the atmosphere", "Through space", "Only within the sun"], answer: 2 },
+                { question: "The passage is most likely from a text on:", options: ["Geology", "Biology", "Astronomy", "History"], answer: 2 },
+                { question: "The tone of the passage is:", options: ["Informative", "Sarcastic", "Humorous", "Fictional"], answer: 0 },
+                { question: "What can be inferred about solar energy?", options: ["It is a new discovery", "It is weak", "It is a powerful source of energy", "It is dangerous"], answer: 2 },
+                { question: "The word 'vast' means:", options: ["Small", "Tiny", "Enormous", "Insignificant"], answer: 2 },
+                { question: "What is another term for solar energy mentioned in the passage?", options: ["Moonlight", "Starlight", "Cosmic energy", "Solar radiation"], answer: 3 },
+                { question: "The passage implies that without the sun, Earth would be:", options: ["Warmer", "Dark and cold", "Unchanged", "Brighter"], answer: 1 }
+            ],
+            'sentenceArrangement': [
+                { question: "Arrange the parts: (P) for centuries (Q) have been used (R) medicinal plants (S) to cure diseases.", options: ["RQSP", "RPSQ", "RQPS", "RSQP"], answer: 2 },
+                { question: "Arrange the parts: (P) the progress of (Q) has been very rapid (R) in the last few decades (S) science and technology.", options: ["SPQR", "SQPR", "PSQR", "SPRQ"], answer: 0 },
+                { question: "Arrange the parts: (P) a crucial role (Q) in the development (R) of a nation (S) education plays.", options: ["SPQR", "SQRP", "SPRQ", "SPQR"], answer: 3 },
+                { question: "Arrange the parts: (P) is a complex process (Q) that requires dedication (R) learning a new language (S) and hard work.", options: ["RPSQ", "RQPS", "RPQS", "RSQP"], answer: 0 },
+                { question: "Arrange the parts: (P) is essential for (Q) a balanced diet (R) maintaining good health (S) and well-being.", options: ["QPRS", "QRPS", "QPSR", "QRSP"], answer: 2 },
+                { question: "Arrange the parts: (P) the government (Q) to improve infrastructure (R) has launched (S) several new schemes.", options: ["PRSQ", "PSQR", "PRQS", "PSRQ"], answer: 0 },
+                { question: "Arrange the parts: (P) the world (Q) climate change (R) is one of the biggest (S) challenges facing.", options: ["QRSP", "QSRP", "QRPS", "QSPR"], answer: 0 },
+                { question: "Arrange the parts: (P) has revolutionized (Q) the way we communicate (R) the invention of the internet (S) and access information.", options: ["RPSQ", "RPQS", "RSQP", "RSPQ"], answer: 0 },
+                { question: "Arrange the parts: (P) to the economy (Q) small and medium enterprises (R) make a significant contribution (S) of the country.", options: ["QRPS", "QRSP", "QPRS", "QRPS"], answer: 1 },
+                { question: "Arrange the parts: (P) for its rich (Q) India is known (R) cultural heritage (S) and diversity.", options: ["QPRS", "QPSR", "QRPS", "QRSP"], answer: 1 }
+            ],
+            'synonymsAntonyms': [
+                { question: "SYNONYM for 'Obsolete'?", options: ["Modern", "Outdated", "Current", "Fashionable"], answer: 1 },
+                { question: "ANTONYM for 'Genuine'?", options: ["Authentic", "Real", "Sincere", "Spurious"], answer: 3 },
+                { question: "SYNONYM for 'Diligent'?", options: ["Lazy", "Careless", "Hardworking", "Inactive"], answer: 2 },
+                { question: "ANTONYM for 'Hostile'?", options: ["Unfriendly", "Aggressive", "Friendly", "Antagonistic"], answer: 2 },
+                { question: "SYNONYM for 'Plausible'?", options: ["Unlikely", "Believable", "Impossible", "Absurd"], answer: 1 },
+                { question: "ANTONYM for 'Abate'?", options: ["Decrease", "Diminish", "Intensify", "Subside"], answer: 2 },
+                { question: "SYNONYM for 'Lucid'?", options: ["Confusing", "Vague", "Clear", "Obscure"], answer: 2 },
+                { question: "ANTONYM for 'Succinct'?", options: ["Brief", "Concise", "Terse", "Verbose"], answer: 3 },
+                { question: "SYNONYM for 'Inevitable'?", options: ["Avoidable", "Uncertain", "Unavoidable", "Optional"], answer: 2 },
+                { question: "ANTONYM for 'Trivial'?", options: ["Insignificant", "Minor", "Important", "Petty"], answer: 2 }
+            ],
+            'fillInBlanks': [
+                { question: "The committee has to submit its report ___ two months.", options: ["by", "within", "on", "at"], answer: 1 },
+                { question: "He is not eligible ___ this post.", options: ["for", "to", "with", "at"], answer: 0 },
+                { question: "The new manager is very popular ___ the employees.", options: ["between", "among", "with", "in"], answer: 1 },
+                { question: "She has been suffering from fever ___ last week.", options: ["for", "from", "since", "by"], answer: 2 },
+                { question: "He is senior ___ me by two years.", options: ["than", "to", "from", "of"], answer: 1 },
+                { question: "The train is expected to arrive ___ platform six.", options: ["in", "on", "at", "by"], answer: 2 },
+                { question: "I prefer tea ___ coffee.", options: ["than", "over", "from", "to"], answer: 3 },
+                { question: "She is not aware ___ the consequences.", options: ["of", "about", "for", "with"], answer: 0 },
+                { question: "The brave youth jumped ___ the river to save the drowning child.", options: ["in", "into", "on", "upon"], answer: 1 },
+                { question: "He was accused ___ theft.", options: ["for", "of", "with", "on"], answer: 1 }
+            ],
+             'orderingOfSentence': [
+                { question: "1. The fox was very hungry. P. He saw a crow with a piece of cheese. Q. He went in search of food. R. It was sitting on a branch. S. He found nothing to eat. 6. He thought of a plan to get it.", options: ["QSPR", "SQPR", "QSRP", "SQPR"], answer: 3 },
+                { question: "1. The city is facing a major water crisis. P. The government has urged citizens to conserve water. Q. The reservoirs are at an all-time low. R. Many areas are receiving water only once a week. S. This is due to scanty rainfall this year. 6. The situation is expected to worsen.", options: ["SQRP", "SPQR", "QSRP", "SRQP"], answer: 0 },
+                { question: "1. It was a bright sunny morning. P. He decided to go for a picnic. Q. Ram woke up feeling cheerful. R. He packed a basket with food and drinks. S. The weather was perfect for an outing. 6. He set off for the nearby park.", options: ["QSPR", "QSRP", "QRSP", "QPSR"], answer: 0 },
+                { question: "1. India is a land of diverse cultures. P. This diversity is reflected in its art and architecture. Q. Each state has its unique traditions and customs. R. People from different religions live together in harmony. S. This makes India a vibrant and colorful nation. 6. We should be proud of our heritage.", options: ["QRPS", "QPRS", "RQPS", "RQSP"], answer: 0 },
+                { question: "1. The annual function of our school was held yesterday. P. The chief guest gave away the prizes. Q. The cultural program was a great success. R. The principal read out the annual report. S. Many students participated in the events. 6. The function ended with the national anthem.", options: ["RSQP", "RQSP", "SQRP", "SRQP"], answer: 3 },
+                { question: "1. Deforestation has become a major environmental concern. P. It leads to soil erosion and loss of biodiversity. Q. Large areas of forests are being cleared for agriculture and industry. R. This has a severe impact on the climate. S. We must take immediate steps to stop it. 6. Planting more trees is the need of the hour.", options: ["QRPS", "QPRS", "RQPS", "RQSP"], answer: 1 },
+                { question: "1. The invention of the printing press was a landmark in human history. P. It made books cheaper and more accessible. Q. Before that, books were handwritten and rare. R. This led to the spread of knowledge and ideas. S. Johannes Gutenberg is credited with this invention. 6. It played a key role in the Renaissance.", options: ["SQPR", "SRPQ", "QSPR", "QRSP"], answer: 2 },
+                { question: "1. The old man was walking down the street. P. He saw a young boy crying. Q. He asked the boy what the matter was. R. The boy said he had lost his way. S. The old man decided to help him. 6. He took the boy to the nearby police station.", options: ["PQRS", "PRQS", "PSQR", "PSRQ"], answer: 0 },
+                { question: "1. Technology has changed our lives completely. P. We can now connect with people from all over the world. Q. The internet has brought information to our fingertips. R. Smartphones have become an indispensable part of our lives. S. It has made our lives faster and more convenient. 6. However, we must use it wisely.", options: ["SRQP", "SQRP", "RSQP", "RQSP"], answer: 0 },
+                { question: "1. The sun began to set. P. The birds started returning to their nests. Q. The sky was painted in shades of orange and red. R. A cool breeze started blowing. S. The farmers were returning home from their fields. 6. Night was fast approaching.", options: ["QRPS", "QPRS", "RQSP", "RQPS"], answer: 0 }
+            ],
+            'basicGrammar': [
+                { question: "Which of the following is a common noun?", options: ["Ganges", "River", "India", "Delhi"], answer: 1 },
+                { question: "Identify the abstract noun in the sentence: 'Honesty is the best policy.'", options: ["Honesty", "best", "policy", "is"], answer: 0 },
+                { question: "Choose the correct pronoun: 'My sister and ___ went to the market.'", options: ["me", "I", "myself", "mine"], answer: 1 },
+                { question: "Which sentence uses the correct form of the verb? 'The news ___ bad.'", options: ["are", "is", "were", "have"], answer: 1 },
+                { question: "Identify the adjective in the sentence: 'The beautiful rainbow soon faded away.'", options: ["rainbow", "soon", "faded", "beautiful"], answer: 3 },
+                { question: "Which degree of comparison is used? 'This is the tallest building in the city.'", options: ["Positive", "Comparative", "Superlative", "None"], answer: 2 },
+                { question: "Identify the adverb in the sentence: 'He runs quickly.'", options: ["He", "runs", "quickly", "None"], answer: 2 },
+                { question: "Choose the correct preposition: 'The book is ___ the table.'", options: ["in", "at", "on", "over"], answer: 2 },
+                { question: "Which of the following is a coordinating conjunction?", options: ["Although", "Because", "But", "Since"], answer: 2 },
+                { question: "Identify the type of sentence: 'What a pleasant surprise!'", options: ["Declarative", "Interrogative", "Imperative", "Exclamatory"], answer: 3 }
+            ],
+            'errorSpotting': [
+                { question: "Find the error: (A) The informations you provided / (B) were not / (C) useful at all. / (D) No error", options: ["A", "B", "C", "D"], answer: 0 },
+                { question: "Find the error: (A) He is one of / (B) the most intelligent boy / (C) in our school. / (D) No error", options: ["A", "B", "C", "D"], answer: 1 },
+                { question: "Find the error: (A) I am having / (B) a lot of books / (C) on this subject. / (D) No error", options: ["A", "B", "C", "D"], answer: 0 },
+                { question: "Find the error: (A) Despite of being rich, / (B) he is not / (C) happy in his life. / (D) No error", options: ["A", "B", "C", "D"], answer: 0 },
+                { question: "Find the error: (A) He, you and I / (B) will go to the / (C) party tonight. / (D) No error", options: ["A", "B", "C", "D"], answer: 0 },
+                { question: "Find the error: (A) The cattle is / (B) grazing in / (C) the field. / (D) No error", options: ["A", "B", "C", "D"], answer: 0 },
+                { question: "Find the error: (A) I prefer coffee / (B) than tea in / (C) the morning. / (D) No error", options: ["A", "B", "C", "D"], answer: 1 },
+                { question: "Find the error: (A) He is senior / (B) than me / (C) by two years. / (D) No error", options: ["A", "B", "C", "D"], answer: 1 },
+                { question: "Find the error: (A) The police has / (B) arrested the / (C) thief. / (D) No error", options: ["A", "B", "C", "D"], answer: 0 },
+                { question: "Find the error: (A) Neither of the two brothers / (B) are / (C) eligible for this post. / (D) No error", options: ["A", "B", "C", "D"], answer: 1 }
+            ],
+            'orderingWords': [
+                { question: "Arrange: (P) in the class (Q) is the (R) most intelligent boy (S) he", options: ["SQRP", "SQPR", "SPQR", "SRPQ"], answer: 1 },
+                { question: "Arrange: (P) a new car (Q) my father (R) is going to buy (S) next month", options: ["QRPS", "QPRS", "RQPS", "RQSP"], answer: 0 },
+                { question: "Arrange: (P) very hard (Q) for the examination (R) she is (S) studying", options: ["RSQP", "RSPQ", "SQRP", "SPQR"], answer: 1 },
+                { question: "Arrange: (P) our country (Q) we must (R) work hard for (S) the progress of", options: ["QRSP", "QSRP", "RQSP", "RQPS"], answer: 0 },
+                { question: "Arrange: (P) a beautiful poem (Q) in the competition (R) she recited (S) yesterday", options: ["RSQP", "RSPQ", "SPQR", "SQRP"], answer: 0 },
+                { question: "Arrange: (P) in the east (Q) the sun (R) rises (S) every day", options: ["QRPS", "QPRS", "RQPS", "RQSP"], answer: 0 },
+                { question: "Arrange: (P) a healthy lifestyle (Q) regular exercise (R) is important for (S) maintaining", options: ["QRSP", "QSRP", "RQSP", "RQPS"], answer: 0 },
+                { question: "Arrange: (P) the environment (Q) we should (R) protect (S) from pollution", options: ["QRPS", "QRSP", "QSRP", "QRPS"], answer: 3 },
+                { question: "Arrange: (P) a lot of (Q) this book (R) useful information (S) contains", options: ["QSPR", "QSRP", "QRSP", "QRPS"], answer: 0 },
+                { question: "Arrange: (P) the homeless (Q) the volunteers (R) distributed blankets to (S) during the winter", options: ["QRPS", "QSRP", "RQPS", "RSQP"], answer: 0 }
+            ],
+             'sentenceImprovement': [
+                { question: "He is senior **than** me.", options: ["to", "from", "of", "No improvement"], answer: 0 },
+                { question: "I have seen that film last year.", options: ["saw", "had seen", "have been seeing", "No improvement"], answer: 0 },
+                { question: "The patient **had died** before the doctor arrived.", options: ["died", "was dead", "has died", "No improvement"], answer: 3 },
+                { question: "He is **addicted to smoke**.", options: ["addicted to smoking", "addicted of smoking", "addicted in smoking", "No improvement"], answer: 0 },
+                { question: "I am **looking forward to meet** you.", options: ["looking forward to meeting", "looking forward for meeting", "looking forward in meeting", "No improvement"], answer: 0 },
+                { question: "He is **one of the best player** in the team.", options: ["one of the best players", "one of the better player", "the best player", "No improvement"], answer: 0 },
+                { question: "Neither he **nor his friends is** coming.", options: ["nor his friends are", "or his friends are", "or his friends is", "No improvement"], answer: 0 },
+                { question: "The teacher **gave the students some advices**.", options: ["some advice", "an advice", "many advices", "No improvement"], answer: 0 },
+                { question: "He **did a mistake** in the calculation.", options: ["made a mistake", "has done a mistake", "had made a mistake", "No improvement"], answer: 0 },
+                { question: "I wish **I was** a bird.", options: ["I were", "I am", "I had been", "No improvement"], answer: 0 }
+            ],
+            'jumbledSentences': [
+                { question: "Rearrange the jumbled parts to form a meaningful sentence: A. the progress of B. has been very rapid C. in the last few decades D. science and technology", options: ["DBCA", "DCBA", "ACBD", "ADBC"], answer: 0 },
+                { question: "Rearrange the jumbled parts: A. a crucial role B. in the development C. of a nation D. education plays", options: ["DABC", "DBCA", "DCAB", "DACB"], answer: 0 },
+                { question: "Rearrange the jumbled parts: A. is a complex process B. that requires dedication C. learning a new language D. and hard work", options: ["CABD", "CBAD", "CDAB", "CDBA"], answer: 0 },
+                { question: "Rearrange the jumbled parts: A. is essential for B. a balanced diet C. maintaining good health D. and well-being", options: ["BACD", "BCAD", "BDAC", "BADC"], answer: 0 },
+                { question: "Rearrange the jumbled parts: A. the government B. to improve infrastructure C. has launched D. several new schemes", options: ["ACDB", "ADCB", "ABCD", "ADBC"], answer: 0 },
+                { question: "Rearrange the jumbled parts: A. the world B. climate change C. is one of the biggest D. challenges facing", options: ["BCDA", "BDCA", "BCAD", "BDAC"], answer: 0 },
+                { question: "Rearrange the jumbled parts: A. has revolutionized B. the way we communicate C. the invention of the internet D. and access information", options: ["CABD", "CBAD", "CDAB", "CDBA"], answer: 0 },
+                { question: "Rearrange the jumbled parts: A. to the economy B. small and medium enterprises C. make a significant contribution D. of the country", options: ["BCAD", "BDAC", "BCDA", "BDCA"], answer: 0 },
+                { question: "Rearrange the jumbled parts: A. for its rich B. India is known C. cultural heritage D. and diversity", options: ["BACD", "BCAD", "BDAC", "BADC"], answer: 1 },
+                { question: "Rearrange the jumbled parts: A. in the class B. is the C. most intelligent boy D. he", options: ["DBCA", "DCBA", "DABC", "DACB"], answer: 0 }
+            ],
+        };
+        const ppdtSetsData = [
+            { id: 1, image: 'https://ssbcrackexams.com/wp-content/uploads/2022/06/image-12.png' },
+            { id: 2, image: 'https://www.defenceguru.co.in/DF/Admin/pages/Gallery/ppdt--15.jpg' },
+            { id: 3, image: 'https://www.defenceguru.co.in/DF/Admin/pages/Gallery/ppdt--17.jpg' },
+            { id: 4, image: 'https://www.defenceguru.co.in/DF/Admin/pages/Gallery/ppdt-19.jpg' },
+            { id: 5, image: 'https://www.defenceguru.co.in/DF/Admin/pages/Gallery/ppdt--11.jpg' },
+            { id: 6, image: 'https://ssbace.com/tat_images/SSB_PPDT_AND_TAT_COMBINED_EXAMPLES.jpg' },
+            { id: 7, image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcGxejUgDZnVJQonIX6wFELigi1yo0xcipFQ&s' },
+            { id: 8, image: 'https://ssbcrackexams.com/wp-content/uploads/2022/06/image-20.png' },
+            { id: 9, image: 'https://ssbcrackexams.com/wp-content/uploads/2022/06/image-17.png' },
+            { id: 10, image: 'https://ssbcrackexams.com/wp-content/uploads/2022/06/image-18.png' },
+            { id: 11, image: 'https://ssbcrackexams.com/wp-content/uploads/2024/11/PPDT_th.jpg' },
+            { id: 12, image: 'https://ssbace.com/tat_images/PPDT_BLUR.jpg' }
+        ];
+
+        // DOM Elements
+        const allModals = document.querySelectorAll('.fixed.z-50');
+        const getEl = (id) => document.getElementById(id);
+        const infographicContainer = getEl('infographic-container'), newsSearch = getEl('news-search');
+        const afghanistanModal = getEl('afghanistan-modal'), closeAfghanistanModal = getEl('close-afghanistan-modal');
+        const p75Modal = getEl('p75-modal'), closeP75Modal = getEl('close-p75-modal');
+        const tradeModal = getEl('trade-modal'), closeTradeModal = getEl('close-trade-modal');
+        const gstModal = getEl('gst-modal'), closeGstModal = getEl('close-gst-modal');
+        const pyqModal = getEl('pyq-modal'), explorePyqBtn = getEl('explore-pyq-btn'), closePyqBtn = getEl('close-pyq-modal');
+        const ssbModal = getEl('ssb-modal'), ssbPracticeBtn = getEl('ssb-practice-btn'), closeSsbBtn = getEl('close-ssb-modal');
+        const ppdtSetsModal = getEl('ppdt-sets-modal'), closePpdtSetsModal = getEl('close-ppdt-sets-modal');
+        const ppdtInstructionModal = getEl('ppdt-instruction-modal'), closePpdtInstructionModal = getEl('close-ppdt-instruction-modal'), startPpdtTestBtn = getEl('start-ppdt-test-btn');
+        const ppdtTestModal = getEl('ppdt-test-modal'), ppdtTestTitle = getEl('ppdt-test-title'), ppdtTimerDisplay = getEl('ppdt-timer'), ppdtRestartBtn = getEl('ppdt-restart-btn'), ppdtBackBtn = getEl('ppdt-back-btn'), ppdtImageContainer = getEl('ppdt-image-container'), ppdtTestImage = getEl('ppdt-test-image'), ppdtDetailsTextarea = getEl('ppdt-details-textarea'), ppdtStoryTextarea = getEl('ppdt-story-textarea');
+        const ppdtAnalyzeBtn = getEl('ppdt-analyze-btn');
+        const ppdtAnalysisModal = getEl('ppdt-analysis-modal'), closePpdtAnalysisModal = getEl('close-ppdt-analysis-modal'), ppdtAnalysisContent = getEl('ppdt-analysis-content');
+
+        const mockTestSelectionModal = getEl('mock-test-selection-modal');
+        const closeMockTestModal = getEl('close-mock-test-modal');
+        const mockTestBackBtn = getEl('mock-test-back-btn');
+        const mockTestTitle = getEl('mock-test-title');
+        const mockTestViews = {
+            exam: getEl('mock-test-view-exam'),
+            cdsSets: getEl('mock-test-view-cds-sets'),
+            cdsSubjects: getEl('mock-test-view-cds-subjects'),
+            englishTopics: getEl('mock-test-view-english-topics'),
+            gkTopics: getEl('mock-test-view-gk-topics'),
+        };
+
+        const quizModal = getEl('quiz-modal'), startQuizBtn = getEl('start-quiz-btn'), quizContent = getEl('quiz-content');
+        const resultModal = getEl('result-modal'), closeResultModal = getEl('close-result-modal'), resultScore = getEl('result-score'), resultText = getEl('result-text'), quizReviewContainer = getEl('quiz-review-container');
+
+        // State variables
+        let pieChartInstance, barChartInstance, tradeBarChartInstance, currentQuizQuestion = 0, quizScore = 0, quizTimer, ppdtTimer;
+        let userAnswers = [];
+        let currentPpdtSetId = null;
+        let mockTestState = { currentView: 'exam', selectedExam: null, selectedSet: null, selectedSubject: null, selectedTopic: null };
+        const apiKey = ""; // Leave blank
+
+        // --- Gemini API Call Function ---
+        async function callGeminiAPI(prompt, systemPrompt) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
             };
+            if(systemPrompt){
+                payload.systemInstruction = { parts: [{ text: systemPrompt }] };
+            }
 
-            // Page Management
-            const pages = {
-                home: document.getElementById('page-home'),
-                categoryWiseTax: document.getElementById('page-category-wise-tax'),
-                rateMigration: document.getElementById('page-rate-migration')
-            };
+            let response;
+            let retries = 3;
+            let delay = 1000;
 
-            const navButtons = {
-                home: document.getElementById('nav-home'),
-                categoryWiseTax: document.getElementById('nav-category-wise-tax'),
-                rateMigration: document.getElementById('nav-rate-migration')
-            };
+            for (let i = 0; i < retries; i++) {
+                try {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
 
-            let chartsInitialized = {
-                categoryPieChart: false,
-                barChart: false
-            };
-
-            function showPage(pageName) {
-                // Hide all pages
-                Object.values(pages).forEach(page => page.classList.add('hidden'));
-                // Show the selected page
-                pages[pageName].classList.remove('hidden');
-
-                // Update active button styling
-                Object.values(navButtons).forEach(btn => {
-                    btn.classList.remove('bg-indigo-600', 'text-white');
-                    btn.classList.add('bg-slate-800', 'text-indigo-400');
-                });
-                navButtons[pageName].classList.remove('bg-slate-800', 'text-indigo-400');
-                navButtons[pageName].classList.add('bg-indigo-600', 'text-white');
-
-                // Initialize charts on demand
-                if (pageName === 'categoryWiseTax' && !chartsInitialized.categoryPieChart) {
-                    initCategoryWisePieChart();
-                } else if (pageName === 'rateMigration' && !chartsInitialized.barChart) {
-                    initBarChart();
+                    if (response.ok) {
+                        const result = await response.json();
+                        return result.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't generate a response.";
+                    } else if (response.status === 429) {
+                        // Too many requests, wait and retry
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Exponential backoff
+                    } else {
+                        // Handle other errors
+                        const errorResult = await response.json();
+                        console.error('API Error:', errorResult);
+                        return `Error: ${errorResult.error?.message || 'Failed to get a response.'}`;
+                    }
+                } catch (error) {
+                    console.error('Network or fetch error:', error);
+                     if (i === retries - 1) return "Error: Could not connect to the API.";
+                     await new Promise(resolve => setTimeout(resolve, delay));
+                     delay *= 2;
                 }
             }
+             return "Error: Maximum retries reached.";
+        }
 
-            // Navigation event listeners
-            navButtons.home.addEventListener('click', () => showPage('home'));
-            navButtons.categoryWiseTax.addEventListener('click', () => showPage('categoryWiseTax'));
-            navButtons.rateMigration.addEventListener('click', () => showPage('rateMigration'));
 
-            // Chart Data & Options
-            const categoryPieChartData = {
-                labels: ['5% Rate', '18% Rate', '0% Rate', '40% Rate'],
-                datasets: [{
-                    label: 'Distribution of Items',
-                    data: [45, 30, 20, 5], // Mock data based on article
-                    backgroundColor: [
-                        'rgba(52, 211, 153, 0.8)',
-                        'rgba(249, 115, 22, 0.8)',
-                        'rgba(129, 140, 248, 0.8)',
-                        'rgba(244, 63, 94, 0.8)'
-                    ],
-                    borderColor: 'rgb(30, 41, 59)',
-                    borderWidth: 2
-                }]
-            };
-
-            const barChartData = {
-                labels: ['Hair Oil', 'ACs', 'Health Insurance', 'Tractors', 'Small Cars'],
-                datasets: [{
-                    label: 'Old Rate (%)',
-                    data: [18, 28, 18, 12, 28],
-                    backgroundColor: 'rgba(251, 191, 36, 0.8)',
-                    borderColor: 'rgb(30, 41, 59)',
-                    borderWidth: 1
-                }, {
-                    label: 'New Rate (%)',
-                    data: [5, 18, 0, 5, 18],
-                    backgroundColor: 'rgba(52, 211, 153, 0.8)',
-                    borderColor: 'rgb(30, 41, 59)',
-                    borderWidth: 1
-                }]
-            };
-            
-            // Global chart options, responsive but maintainable
-            const globalChartOptions = {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: true,
-                        labels: { color: 'rgb(148, 163, 184)' }
-                    },
-                    tooltip: {
-                        mode: 'index',
-                        intersect: false,
-                        backgroundColor: 'rgba(30, 41, 59, 0.9)',
-                        titleColor: '#e2e8f0',
-                        bodyColor: '#e2e8f0',
-                        borderColor: '#475569',
-                        borderWidth: 1,
-                        displayColors: false
-                    }
-                },
-                scales: {
-                    x: {
-                        ticks: { color: 'rgb(148, 163, 184)' },
-                        grid: { color: 'rgb(30, 41, 59)' }
-                    },
-                    y: {
-                        ticks: { color: 'rgb(148, 163, 184)' },
-                        grid: { color: 'rgb(30, 41, 59)' }
-                    }
+        const formatTime = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+        
+        // --- News Section ---
+        function renderNews(filter = '') {
+            const filteredData = newsData.filter(item => item.title.toLowerCase().includes(filter.toLowerCase()) || item.summary.toLowerCase().includes(filter.toLowerCase()) || item.tags.some(tag => tag.toLowerCase().includes(filter.toLowerCase())));
+            infographicContainer.innerHTML = filteredData.map(item => {
+                let statValue = parseFloat(item.stat), progressWidth = '83%';
+                if (!isNaN(statValue)) {
+                    if (item.stat.includes('%')) progressWidth = item.stat;
+                    else if (item.stat.includes('/')) { const parts = item.stat.split('/'); progressWidth = (parseInt(parts[0]) / parseInt(parts[1])) * 100 + '%'; }
                 }
-            };
-            
-            // Chart-specific options to handle label rotation
-            const barChartOptions = {
-                ...globalChartOptions,
-                scales: {
-                    ...globalChartOptions.scales,
-                    x: {
-                        ...globalChartOptions.scales.x,
-                        ticks: {
-                            ...globalChartOptions.scales.x.ticks,
-                            maxRotation: 45,
-                            minRotation: 45,
-                            autoSkip: false // Prevents labels from being skipped
-                        }
-                    }
-                }
-            };
+                return `<div class="infographic-card news-card flex-shrink-0 w-80 snap-start glass-effect rounded-2xl overflow-hidden flex flex-col"><img src="${item.img}" alt="${item.title}" class="w-full h-48 object-cover"><div class="p-5 flex flex-col flex-grow"><div><p class="text-sm font-semibold text-blue-600 mb-1">${item.category.toUpperCase()}</p><h3 class="text-xl font-bold text-gray-800 mb-2">${item.title}</h3><p class="text-gray-600 text-sm mb-4 flex-grow">${item.summary}</p></div><div class="mt-auto"><div class="flex justify-between items-center mb-3"><span class="font-bold text-2xl text-gray-800">${item.stat}</span><span class="text-sm text-gray-500">${item.statLabel}</span></div><div class="w-full bg-gray-200 rounded-full h-1.5 mb-4"><div class="bg-blue-500 h-1.5 rounded-full" style="width: ${progressWidth}"></div></div><button data-infographic-id="${item.id}" class="explore-btn w-full bg-gray-800 text-white font-bold py-2.5 px-5 rounded-full hover:bg-gray-900 transition-transform hover:scale-105">Explore</button></div></div></div>`
+            }).join('') || '<p class="text-gray-500">No news found.</p>';
+        }
+        newsSearch.addEventListener('input', (e) => renderNews(e.target.value));
+        
+        // --- Infographic Modals Logic ---
+        function renderTradeChart() {
+            Chart.defaults.color = '#ccc'; Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+            if (tradeBarChartInstance) tradeBarChartInstance.destroy();
+            tradeBarChartInstance = new Chart(getEl('tradeBarChart').getContext('2d'), { 
+                type: 'bar', 
+                data: { 
+                    labels: ['India-Russia', 'India-China'], 
+                    datasets: [
+                        { label: 'Imports ($ Bn)', data: [61, 101], backgroundColor: '#3b82f6' },
+                        { label: 'Exports ($ Bn)', data: [4, 16], backgroundColor: '#93c5fd' }
+                    ] 
+                }, 
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { 
+                        y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { callback: value => `$${value}Bn` } }, 
+                        x: { grid: { display: false } } 
+                    } 
+                } 
+            });
+        }
+       
+        function setupGstModal() {
+            const tabs = gstModal.querySelectorAll('.gst-tab-button'), contents = gstModal.querySelectorAll('.gst-tab-content');
+            tabs.forEach(tab => tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active', 'bg-white', 'text-gray-900'));
+                tab.classList.add('active', 'bg-white', 'text-gray-900');
+                contents.forEach(content => content.classList.add('hidden'));
+                getEl(`gst-content${tab.dataset.tab}`).classList.remove('hidden');
+                if(tab.dataset.tab === '3') renderCharts();
+            }));
+        }
 
-            // Chart Initialization Functions
-            function initCategoryWisePieChart() {
-                if (chartsInitialized.categoryPieChart) return;
-                new Chart(document.getElementById('categoryPieChart'), {
-                    type: 'pie',
-                    data: categoryPieChartData,
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { labels: { color: 'rgb(148, 163, 184)' } },
-                            tooltip: {
-                                backgroundColor: 'rgba(30, 41, 59, 0.9)',
-                                titleColor: '#e2e8f0',
-                                bodyColor: '#e2e8f0',
-                                borderColor: '#475569',
-                                borderWidth: 1,
-                            }
-                        }
-                    }
-                });
-                chartsInitialized.categoryPieChart = true;
+        function renderCharts() {
+            Chart.defaults.color = '#ccc'; Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+            if (pieChartInstance) pieChartInstance.destroy();
+            pieChartInstance = new Chart(getEl('pieChart').getContext('2d'), { type: 'pie', data: { labels: ['Tax-Free', '5%', '18%', '40%'], datasets: [{ data: [15, 40, 40, 5], backgroundColor: ['#10b981', '#3b82f6', '#6366f1', '#ef4444'], hoverOffset: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+            if (barChartInstance) barChartInstance.destroy();
+            barChartInstance = new Chart(getEl('barChart').getContext('2d'), { type: 'bar', data: { labels: ['Electronics', 'Food', 'Sin Goods', 'Insurance'], datasets: [{ label: 'Old Rate', data: [28, 12, 28, 18], backgroundColor: '#3b82f6' }, { label: 'New Rate', data: [18, 5, 40, 0], backgroundColor: '#93c5fd' }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 45, grid: { color: 'rgba(255, 255, 255, 0.1)' } }, x: { grid: { display: false } } } } });
+        }
+        
+        infographicContainer.addEventListener('click', e => { 
+            const target = e.target.closest('.explore-btn');
+            if (!target) return;
+            const infographicId = target.dataset.infographicId;
+
+            switch (infographicId) {
+                case "1":
+                    gstModal.classList.replace('hidden', 'flex');
+                    gstModal.querySelector('.gst-tab-button[data-tab="1"]').click();
+                    break;
+                case "2":
+                    tradeModal.classList.replace('hidden', 'flex');
+                    renderTradeChart();
+                    break;
+                case "3":
+                    p75Modal.classList.replace('hidden', 'flex');
+                    break;
+                 case "4":
+                    afghanistanModal.classList.replace('hidden', 'flex');
+                    break;
             }
-
-            function initBarChart() {
-                if (chartsInitialized.barChart) return;
-                new Chart(document.getElementById('barChart'), {
-                    type: 'bar',
-                    data: barChartData,
-                    options: barChartOptions
-                });
-                chartsInitialized.barChart = true;
-            }
-
-            // 1. Animated Counters
-            function animateCounter(elementId, targetValue, duration) {
-                const element = document.getElementById(elementId);
-                let startTimestamp = null;
-                const step = (timestamp) => {
-                    if (!startTimestamp) startTimestamp = timestamp;
-                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-                    element.innerHTML = Math.floor(progress * targetValue).toLocaleString('en-IN');
-                    if (progress < 1) {
-                        window.requestAnimationFrame(step);
-                    }
-                };
-                window.requestAnimationFrame(step);
-            }
-            animateCounter('revenue-loss-counter', articleData.revenueLoss, 1500);
-
-            // 2. Progress Bar
-            const progressBar = document.getElementById('progress-bar');
-            const progressLabel = document.getElementById('progress-label');
-            const targetDate = articleData.implementationDate;
-            const today = new Date();
-            const totalDays = Math.ceil((targetDate - new Date('2025-09-03')) / (1000 * 60 * 60 * 24));
-            const passedDays = Math.ceil((today - new Date('2025-09-03')) / (1000 * 60 * 60 * 24));
-            const progress = Math.min((passedDays / totalDays) * 100, 100);
-
-            progressBar.style.width = `${progress}%`;
-            progressLabel.textContent = `${Math.round(progress)}% Complete`;
-
-            // Initially show the home page
-            showPage('home');
         });
+
+        closeGstModal.addEventListener('click', () => gstModal.classList.replace('flex', 'hidden'));
+        closeTradeModal.addEventListener('click', () => tradeModal.classList.replace('flex', 'hidden'));
+        closeP75Modal.addEventListener('click', () => p75Modal.classList.replace('flex', 'hidden'));
+        closeAfghanistanModal.addEventListener('click', () => afghanistanModal.classList.replace('flex', 'hidden'));
+
+        // --- PYQ Modal ---
+        function showPyqModal(exam = 'nda') {
+            const data = exam === 'nda' ? ndaPapersData : cdsPapersData, color = exam === 'nda' ? 'blue' : 'green';
+            let accordionHTML = '';
+            Object.keys(data).sort((a, b) => b - a).forEach(year => {
+                let paperHTML = data[year].map(paper => `<div class="p-3 bg-black/20 rounded-md"><p class="font-semibold mb-2">${paper.name}</p><div class="flex flex-wrap gap-2">${paper.subjects.map(subject => `<a href="${subject.link}" target="_blank" rel="noopener noreferrer" class="download-btn bg-${color}-500/20 text-${color}-300 text-xs font-bold px-3 py-1.5 rounded-full hover:bg-${color}-500/40 transition">${subject.name}</a>`).join('')}</div></div>`).join('');
+                accordionHTML += `<div class="accordion-item border-b border-white/10"><button class="accordion-header w-full flex justify-between items-center p-4 text-left"><span class="font-bold text-lg">${year}</span><svg class="w-5 h-5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button><div class="accordion-content hidden p-4 pt-0"><div class="space-y-3">${paperHTML}</div></div></div>`;
+            });
+            getEl('pyq-accordion-container').innerHTML = accordionHTML;
+        }
+        explorePyqBtn.addEventListener('click', () => { pyqModal.classList.replace('hidden', 'flex'); pyqModal.querySelector('.pyq-tab-button[data-exam="nda"]').click(); });
+        closePyqBtn.addEventListener('click', () => pyqModal.classList.replace('flex', 'hidden'));
+        pyqModal.addEventListener('click', (e) => {
+            if (e.target.matches('.pyq-tab-button')) { pyqModal.querySelectorAll('.pyq-tab-button').forEach(b => b.classList.remove('active', 'bg-white', 'text-gray-900')); e.target.classList.add('active', 'bg-white', 'text-gray-900'); showPyqModal(e.target.dataset.exam); }
+            const header = e.target.closest('.accordion-header');
+            if (header) { header.nextElementSibling.classList.toggle('hidden'); header.querySelector('svg').classList.toggle('rotate-180'); }
+        });
+
+        // --- SSB & PPDT ---
+        ssbPracticeBtn.addEventListener('click', () => ssbModal.classList.replace('hidden', 'flex'));
+        closeSsbBtn.addEventListener('click', () => ssbModal.classList.replace('flex', 'hidden'));
+        
+        ssbModal.addEventListener('click', (e) => {
+            const drillCard = e.target.closest('.ssb-drill-card');
+            if (drillCard) {
+                const drillType = drillCard.dataset.drill;
+                 // For now, only handle PPDT. WAT and SRT will be added later.
+                if (drillType === 'ppdt') {
+                    ssbModal.classList.replace('flex', 'hidden');
+                    ppdtSetsModal.classList.replace('hidden', 'flex');
+                }
+            }
+        });
+
+        function renderPpdtSets() {
+            const container = ppdtSetsModal.querySelector('.grid');
+            container.innerHTML = ppdtSetsData.map(set => `
+                <div class="ppdt-set-card bg-white/5 rounded-2xl cursor-pointer group hover:bg-white/10 transition-all duration-300" data-set-id="${set.id}">
+                    <div class="p-4 text-center flex flex-col justify-center items-center h-32">
+                         <h4 class="font-bold text-white text-lg">PPDT Set ${set.id}</h4>
+                         <p class="text-sm text-gray-400 mt-1">Start Practice</p>
+                    </div>
+                </div>`).join('');
+        }
+
+        ppdtSetsModal.addEventListener('click', (e) => {
+            const setCard = e.target.closest('.ppdt-set-card');
+            if (setCard) {
+                currentPpdtSetId = setCard.dataset.setId;
+                getEl('ppdt-instruction-title').textContent = `PPDT Set ${currentPpdtSetId} - Instructions`;
+                ppdtSetsModal.classList.replace('flex', 'hidden');
+                ppdtInstructionModal.classList.replace('hidden', 'flex');
+            }
+        });
+
+        function startPpdtTest(setId) {
+            clearInterval(ppdtTimer);
+            const setData = ppdtSetsData.find(s => s.id == setId);
+            if (!setData) return;
+            
+            ppdtImageContainer.innerHTML = `<img id="ppdt-test-image" src="" alt="PPDT Picture" class="max-h-full max-w-full rounded-lg transition-opacity duration-500">`;
+            const ppdtTestImage = getEl('ppdt-test-image');
+
+            ppdtTestTitle.textContent = `PPDT Test - Set ${setId}`;
+            ppdtTestImage.src = setData.image;
+            ppdtDetailsTextarea.value = '';
+            ppdtStoryTextarea.value = '';
+            ppdtDetailsTextarea.disabled = false;
+            ppdtStoryTextarea.disabled = false;
+            ppdtAnalyzeBtn.disabled = true;
+            
+            let timeLeft = 270; 
+            ppdtTimerDisplay.textContent = formatTime(timeLeft);
+            
+            ppdtTimer = setInterval(() => {
+                timeLeft--;
+                ppdtTimerDisplay.textContent = formatTime(timeLeft);
+                if (timeLeft === 240) { 
+                    ppdtTestImage.classList.add('opacity-0');
+                }
+                if (timeLeft <= 0) {
+                    clearInterval(ppdtTimer);
+                    ppdtTimerDisplay.textContent = "Time's Up!";
+                    ppdtDetailsTextarea.disabled = true;
+                    ppdtStoryTextarea.disabled = true;
+                    ppdtAnalyzeBtn.disabled = false;
+                }
+            }, 1000);
+
+            ppdtInstructionModal.classList.replace('flex', 'hidden');
+            ppdtTestModal.classList.replace('hidden', 'flex');
+        }
+        
+        startPpdtTestBtn.addEventListener('click', () => startPpdtTest(currentPpdtSetId));
+        ppdtRestartBtn.addEventListener('click', () => startPpdtTest(currentPpdtSetId));
+        ppdtBackBtn.addEventListener('click', () => {
+            clearInterval(ppdtTimer);
+            ppdtTestModal.classList.replace('flex', 'hidden');
+            ppdtInstructionModal.classList.replace('hidden', 'flex');
+        });
+        
+        ppdtAnalyzeBtn.addEventListener('click', async () => {
+            const story = ppdtStoryTextarea.value;
+            if (story.trim().length < 20) {
+                ppdtAnalysisContent.innerHTML = `<p class="text-yellow-300">Please write a longer story to get a meaningful analysis.</p>`;
+                ppdtAnalysisModal.classList.replace('hidden', 'flex');
+                return;
+            }
+            ppdtAnalysisContent.innerHTML = `<div class="flex justify-center items-center"><div class="loader"></div></div>`;
+            ppdtAnalysisModal.classList.replace('hidden', 'flex');
+
+            const systemPrompt = "You are an SSB interview assessor. Analyze the following PPDT story written by a candidate. Evaluate it based on Officer Like Qualities (OLQs) such as reasoning ability, organizing ability, power of expression, and social adaptability. Provide a constructive feedback report highlighting positive qualities and areas for improvement. Keep the analysis concise, structured with bullet points, and encouraging.";
+            const analysis = await callGeminiAPI(story, systemPrompt);
+            ppdtAnalysisContent.innerHTML = `<div class="prose prose-invert text-gray-300">${analysis.replace(/\n/g, '<br>')}</div>`;
+        });
+        
+        closePpdtAnalysisModal.addEventListener('click', () => ppdtAnalysisModal.classList.replace('flex', 'hidden'));
+
+        closePpdtSetsModal.addEventListener('click', () => ppdtSetsModal.classList.replace('flex', 'hidden'));
+        closePpdtInstructionModal.addEventListener('click', () => ppdtInstructionModal.classList.replace('flex', 'hidden'));
+
+        // --- Mock Tests & Quiz ---
+        function showMockTestView(viewName) {
+            Object.values(mockTestViews).forEach(view => view.classList.add('hidden'));
+            mockTestViews[viewName].classList.remove('hidden');
+            mockTestState.currentView = viewName;
+
+            mockTestBackBtn.classList.toggle('hidden', viewName === 'exam');
+            switch (viewName) {
+                case 'exam':
+                    mockTestTitle.textContent = 'Select Examination';
+                    break;
+                case 'cdsSets':
+                    mockTestTitle.textContent = 'Select CDS Mock Test';
+                    break;
+                case 'cdsSubjects':
+                    mockTestTitle.textContent = `CDS Mock Test ${mockTestState.selectedSet} - Subjects`;
+                    break;
+                case 'englishTopics':
+                    mockTestTitle.textContent = `English - Select Topic`;
+                    break;
+                case 'gkTopics':
+                    mockTestTitle.textContent = `General Knowledge - Select Topic`;
+                    break;
+            }
+        }
+
+        startQuizBtn.addEventListener('click', () => {
+            showMockTestView('exam');
+            mockTestSelectionModal.classList.replace('hidden', 'flex');
+        });
+
+        mockTestSelectionModal.addEventListener('click', e => {
+            const examSelector = e.target.closest('[data-exam-select]');
+            const setSelector = e.target.closest('[data-mock-set]');
+            const subjectSelector = e.target.closest('[data-subject-select]');
+            const topicSelector = e.target.closest('[data-topic-select]');
+
+            if (examSelector) {
+                const exam = examSelector.dataset.examSelect;
+                if (exam === 'cds') {
+                    mockTestState.selectedExam = 'cds';
+                    showMockTestView('cdsSets');
+                }
+            } else if (setSelector) {
+                mockTestState.selectedSet = setSelector.dataset.mockSet;
+                showMockTestView('cdsSubjects');
+            } else if (subjectSelector) {
+                const subject = subjectSelector.dataset.subjectSelect;
+                mockTestState.selectedSubject = subject;
+                if (subject === 'english') {
+                    showMockTestView('englishTopics');
+                } else if (subject === 'gk') {
+                    showMockTestView('gkTopics');
+                }
+                 else {
+                    mockTestSelectionModal.classList.replace('flex', 'hidden');
+                    startQuiz(subject, []);
+                }
+            } else if (topicSelector) {
+                const topic = topicSelector.dataset.topicSelect;
+                mockTestState.selectedTopic = topic;
+                mockTestSelectionModal.classList.replace('flex', 'hidden');
+                startQuiz(topic, []);
+            }
+        });
+
+        mockTestBackBtn.addEventListener('click', () => {
+             if (mockTestState.currentView === 'englishTopics' || mockTestState.currentView === 'gkTopics') {
+                showMockTestView('cdsSubjects');
+            } else if (mockTestState.currentView === 'cdsSubjects') {
+                showMockTestView('cdsSets');
+            } else if (mockTestState.currentView === 'cdsSets') {
+                showMockTestView('exam');
+            }
+        });
+
+        closeMockTestModal.addEventListener('click', () => {
+            mockTestSelectionModal.classList.replace('flex', 'hidden');
+        });
+
+        function startQuiz(topicOrSubject, answers) { 
+            currentQuizQuestion = 0; 
+            quizScore = 0; 
+            userAnswers = answers;
+            quizModal.classList.replace('hidden', 'flex'); 
+            showQuestion(topicOrSubject); 
+        }
+        
+        function showQuestion(topicOrSubject) {
+            clearInterval(quizTimer); 
+            let timeLeft = 60;
+            const questions = quizData[topicOrSubject];
+            if (!questions) {
+                quizContent.innerHTML = `<p class="text-center">Quiz for this topic is not available yet.</p>`;
+                return;
+            }
+
+            const question = questions[currentQuizQuestion];
+            const topicName = topicOrSubject.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+            const optionsHTML = question.options.map((option, index) => `<label class="flex items-center p-4 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition duration-300"><input type="radio" name="option" value="${index}" class="form-radio h-5 w-5 text-blue-500 bg-gray-700 border-gray-600 focus:ring-blue-500"><span class="ml-4 text-gray-200">${option}</span></label>`).join('');
+            quizContent.innerHTML = `<h3 class="text-xl font-bold mb-1 text-center">${topicName} Quiz</h3><p class="text-gray-300 text-sm mb-6 text-center">Question ${currentQuizQuestion + 1} of ${questions.length}</p><div class="bg-white/10 p-6 rounded-lg"><p class="text-lg font-semibold mb-6">${question.question}</p><div class="space-y-3">${optionsHTML}</div></div><div class="mt-6 flex justify-between items-center"><span class="text-sm font-semibold" id="quiz-timer">Time: ${timeLeft}</span><button id="next-question-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-full hover:bg-blue-700 transition-transform hover:scale-105 disabled:opacity-50" disabled>Next</button></div>`;
+            
+            const nextBtn = getEl('next-question-btn');
+            quizContent.querySelector('div').addEventListener('change', () => nextBtn.disabled = false);
+            nextBtn.addEventListener('click', () => nextQuestion(topicOrSubject));
+            quizTimer = setInterval(() => { 
+                timeLeft--; 
+                getEl('quiz-timer').textContent = `Time: ${timeLeft}`; 
+                if (timeLeft <= 0) nextQuestion(topicOrSubject); 
+            }, 1000);
+        }
+        function nextQuestion(topicOrSubject) {
+            clearInterval(quizTimer);
+            const questions = quizData[topicOrSubject];
+            const selected = quizContent.querySelector('input[name="option"]:checked');
+            const answerIndex = selected ? parseInt(selected.value) : -1;
+            userAnswers.push(answerIndex);
+            if (answerIndex === questions[currentQuizQuestion].answer) quizScore++;
+            currentQuizQuestion++;
+            if (currentQuizQuestion < questions.length) showQuestion(topicOrSubject); else showResult(topicOrSubject, questions);
+        }
+        
+        async function showResult(topic, questions) {
+            quizModal.classList.replace('flex', 'hidden');
+            resultModal.classList.replace('hidden', 'flex');
+            resultScore.textContent = `${quizScore}/${questions.length}`;
+            resultText.textContent = `You answered ${quizScore} out of ${questions.length} questions correctly.`;
+            
+            let reviewHTML = '<h3>Review your answers:</h3><div class="space-y-4 mt-4">';
+            questions.forEach((q, i) => {
+                const userAnswerIndex = userAnswers[i];
+                const isCorrect = userAnswerIndex === q.answer;
+                const userChoice = userAnswerIndex !== -1 ? q.options[userAnswerIndex] : 'Not Answered';
+                
+                reviewHTML += `
+                    <div class="p-3 rounded-lg ${isCorrect ? 'bg-green-500/10' : 'bg-red-500/10'}">
+                        <p class="font-semibold">${i + 1}. ${q.question}</p>
+                        <p class="text-sm ${isCorrect ? 'text-green-300' : 'text-red-300'}">Your answer: ${userChoice}</p>
+                        <p class="text-sm text-gray-400">Correct answer: ${q.options[q.answer]}</p>
+                        <button class="explain-answer-btn text-xs text-blue-400 hover:underline" data-question="${q.question}" data-answer="${q.options[q.answer]}">Explain Answer ✨</button>
+                        <div class="explanation-content"></div>
+                    </div>
+                `;
+            });
+            reviewHTML += '</div>';
+            quizReviewContainer.innerHTML = reviewHTML;
+        }
+        
+        quizReviewContainer.addEventListener('click', async (e) => {
+            if(e.target.classList.contains('explain-answer-btn')) {
+                const button = e.target;
+                const question = button.dataset.question;
+                const answer = button.dataset.answer;
+                const explanationDiv = button.nextElementSibling;
+                
+                explanationDiv.innerHTML = `<div class="flex justify-center items-center p-2"><div class="loader !w-5 !h-5"></div></div>`;
+                button.disabled = true;
+
+                const prompt = `Explain why '${answer}' is the correct answer for the question: '${question}'. Keep the explanation concise and easy to understand for a CDS exam aspirant.`;
+                const explanation = await callGeminiAPI(prompt, null);
+                explanationDiv.innerHTML = `<p class="text-sm text-gray-400 mt-2 p-2 bg-black/20 rounded-md">${explanation}</p>`;
+            }
+        });
+
+        closeResultModal.addEventListener('click', () => resultModal.classList.replace('flex', 'hidden'));
+        
+        // --- Universal Setup ---
+        allModals.forEach(modal => { if(modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.replace('flex', 'hidden'); }); });
+        
+        setupGstModal();
+        renderPpdtSets();
+
+        const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); }); }, { threshold: 0.1 });
+        const observeRenderedCards = () => { document.querySelectorAll('.news-card, .exam-card').forEach(card => { card.classList.add('fade-in'); observer.observe(card); }); };
+        
+        renderNews();
+        observeRenderedCards();
+        newsSearch.addEventListener('input', observeRenderedCards);
+    });
     </script>
 </body>
 </html>
+
